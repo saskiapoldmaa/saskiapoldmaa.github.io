@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wigner Plotter</title>
+<meta name="description" content="Type any operator built from a and a†, apply it to the harmonic-oscillator ground state, and see its Wigner function in 3D. Runs entirely in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+  :root { --accent: hsl(235, 81%, 59%); --accent-soft: hsla(235, 81%, 59%, .12); --bg: #fff; --panel: #f7f7f9; --text: #1d1d24; --muted: #6c6c7a; --line: #e4e4ec; --warn: #b45309; }
+  body.dark { --accent: #8a9eff; --accent-soft: rgba(138, 158, 255, .16); --bg: #121214; --panel: #1b1b20; --text: #f0f0f3; --muted: #9a9aab; --line: #2b2b33; --warn: #f59e0b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Crimson Text", Georgia, serif; font-size: 17px; background: var(--bg); color: var(--text); display: flex; }
+  aside { width: 330px; flex: 0 0 330px; background: var(--panel); border-right: 1px solid var(--line); padding: 16px 18px; overflow-y: auto; height: 100vh; }
+  main { flex: 1; position: relative; min-width: 0; height: 100vh; }
+  h1 { font-size: 1.35rem; margin: 0 0 2px; color: var(--accent); }
+  .sub { color: var(--muted); font-size: .95rem; margin: 0 0 14px; }
+  label.small { display: block; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .row { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; }
+  input[type=text]:focus { border-color: var(--accent); }
+  input.bad { border-color: #e0505a; }
+  button { font-family: inherit; font-size: 1rem; cursor: pointer; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 6px 14px; }
+  button.ghost { background: var(--bg); color: var(--text); border-color: var(--line); }
+  button.ghost:hover, button.ghost.on { border-color: var(--accent); color: var(--accent); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets button { font-size: .92rem; padding: 3px 10px; border-radius: 999px; }
+  .formula { min-height: 46px; display: flex; align-items: center; justify-content: center; margin: 12px 0 2px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  .formula mjx-container { margin: 0 !important; }
+  .err { color: #e0505a; font-size: .95rem; min-height: 1.2em; margin-top: 4px; }
+  .alpha { margin-top: 6px; }
+  .alpha .line { display: grid; grid-template-columns: 62px 1fr 74px; gap: 8px; align-items: center; margin: 6px 0; }
+  .alpha input[type=number] { width: 74px; font: inherit; font-size: .95rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+  .stat span { display: block; font-size: .8rem; color: var(--muted); }
+  .stat b { font-size: 1.1rem; }
+  .warn { color: var(--warn); font-size: .92rem; margin-top: 8px; }
+  details { margin-top: 16px; font-size: .95rem; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--text); }
+  details code { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .views { position: absolute; top: 12px; right: 14px; z-index: 5; display: flex; gap: 6px; }
+  #plot3d, #plot2d { position: absolute; inset: 0; }
+  #plot2d { display: none; align-items: center; justify-content: center; }
+  #plot2d canvas { max-width: 92%; max-height: 92%; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.1rem; }
+  #timing { position: absolute; bottom: 10px; right: 14px; font-size: .8rem; color: var(--muted); }
+  .foot { margin-top: 16px; font-size: .85rem; color: var(--muted); }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    aside { width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { height: 75vh; flex: none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>The Wigner Plotter</h1>
+  <p class="sub">See what any operator does to the harmonic oscillator's ground state |0⟩.</p>
+
+  <label class="small" for="expr">Operator acting on |0⟩</label>
+  <div class="row">
+    <input type="text" id="expr" spellcheck="false" autocomplete="off" placeholder="e.g. exp(alpha adag - alphastar a)">
+    <button id="go" title="Plot (Enter)">Plot</button>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div class="presets" id="presets"></div>
+
+  <div class="formula" id="formula"></div>
+
+  <div class="alpha" id="alphaBox">
+    <label class="small" style="text-transform:none;letter-spacing:.02em;font-size:.95rem">Parameter α</label>
+    <div class="line"><span>Re(α)</span><input type="range" id="reS" min="-2" max="2" step="0.01"><input type="number" id="reN" step="0.01"></div>
+    <div class="line"><span>Im(α)</span><input type="range" id="imS" min="-2" max="2" step="0.01"><input type="number" id="imN" step="0.01"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>Δx·Δp (units of ħ/2)</span><b id="sUnc">–</b></div>
+    <div class="stat"><span>mean photon number ⟨n⟩</span><b id="sN">–</b></div>
+    <div class="stat"><span>⟨x⟩, ⟨p⟩</span><b id="sXP">–</b></div>
+    <div class="stat"><span>negative volume of W</span><b id="sNeg">–</b></div>
+  </div>
+  <div class="warn" id="warn"></div>
+
+  <details>
+    <summary>What can I type?</summary>
+    <p><code>a</code>, <code>adag</code> (or <code>adagger</code>, <code>a†</code>), <code>n</code> = a†a, <code>alpha</code>, <code>alphastar</code>, numbers like <code>0.5</code> or <code>2j</code>, <code>i</code>, <code>pi</code>, and <code>+ - * / ^</code>. Functions: <code>exp sin cos sinh cosh sqrt</code>. Spaces mean multiplication, so <code>alpha adag</code> works.</p>
+    <p>The state is computed in a truncated Fock space that grows with |α|, so huge α or very high powers become approximate. You'll see a warning when that happens.</p>
+    <p>Conventions: ħ = 1, x = (a + a†)/√2, p = i(a† − a)/√2.</p>
+  </details>
+  <p class="foot">Runs entirely in your browser · <a href="https://github.com/saskiapoldmaa/saskiapoldmaa.github.io/tree/main/wigner" target="_blank" style="color: var(--accent)">source</a> · <a href="../" target="_top" style="color: var(--accent)">Saskia Põldmaa</a></p>
+</aside>
+
+<main>
+  <div class="views">
+    <button class="ghost on" id="v3">3D</button>
+    <button class="ghost" id="v2">Top view</button>
+  </div>
+  <div id="loading">Loading plot…</div>
+  <div id="plot3d"></div>
+  <div id="plot2d"><canvas id="cv2" width="720" height="720"></canvas></div>
+  <div id="timing"></div>
+</main>
+
+<script src="core.js"></script>
+<script src="https://cdn.plot.ly/plotly-gl3d-2.35.2.min.js" charset="utf-8"></script>
+<script>
+(() => {
+  const W = window.WignerCore, $ = id => document.getElementById(id);
+  const PRESETS = [
+    ['Cat state', '(exp(-alpha*adagger + alphastar*a) + exp(alpha*adagger - alphastar*a))', [0.2, -1.6]],
+    ['Coherent D(α)', 'exp(alpha*adagger - alphastar*a)', [1.2, 0.6]],
+    ['Squeezed S(α)', 'exp(0.5*(alpha*adagger^2 - alphastar*a^2))', [0.6, 0]],
+    ['D(α)S(α)', 'exp(alpha*adagger - alphastar*a)*exp(0.5*(alpha*adagger^2 - alphastar*a^2))', [1, 0.4]],
+    ['S(α)D(α)', 'exp(0.5*(alpha*adagger^2 - alphastar*a^2))*exp(alpha*adagger - alphastar*a)', [1, 0.4]],
+    ['Fock |3⟩', 'adag^3', [0, 0]],
+    ['|0⟩ + |1⟩', '1 + adag', [0, 0]],
+    ['Photon-added', 'adag*exp(alpha*adagger - alphastar*a)', [1, 0]],
+  ];
+
+  /* ---------- theme follows the main site (same origin) ---------- */
+  function applyTheme() {
+    let t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
+    const dark = t ? t === 'dark' : (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark', dark);
+  }
+  applyTheme();
+  addEventListener('storage', e => { if (e.key === 'theme') { applyTheme(); render(true); } });
+
+  /* ---------- state ---------- */
+  let tree = null, exprText = '', alpha = W.C(0, 0), last = null, view = '3d', typesetJob = 0;
+
+  function readHash() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    return { e: h.get('e'), re: parseFloat(h.get('re')), im: parseFloat(h.get('im')) };
+  }
+  function writeHash() {
+    const h = new URLSearchParams({ e: exprText, re: alpha.re.toFixed(2), im: alpha.im.toFixed(2) });
+    history.replaceState(null, '', '#' + h.toString());
+  }
+
+  /* ---------- expression ---------- */
+  function setExpr(text, a) {
+    $('expr').value = text;
+    if (a) setAlpha(a[0], a[1], false);
+    commitExpr();
+  }
+
+  function commitExpr() {
+    const text = $('expr').value.trim();
+    try {
+      const t = W.parse(text);
+      W.compute(t, alpha, { L: 3, P: 11 }); // quick validity check
+      tree = t; exprText = text;
+      $('err').textContent = ''; $('expr').classList.remove('bad');
+      $('alphaBox').style.display = W.usesAlpha(tree) ? '' : 'none';
+      typeset();
+      schedule(false);
+    } catch (e) {
+      $('err').textContent = e.message; $('expr').classList.add('bad');
+    }
+  }
+
+  function typeset() {
+    const box = $('formula'), job = ++typesetJob;
+    const src = W.tex(tree) + '\\,|0\\rangle';
+    if (!(window.MathJax && MathJax.tex2svgPromise)) { box.textContent = exprText + ' |0⟩'; setTimeout(() => job === typesetJob && typeset(), 400); return; }
+    MathJax.tex2svgPromise(src, { display: true }).then(node => { if (job === typesetJob) { box.innerHTML = ''; box.appendChild(node); } }).catch(() => { box.textContent = exprText; });
+  }
+
+  /* ---------- alpha controls (slider range grows when you type a big value) ---------- */
+  function setAlpha(re, im, fromSlider) {
+    alpha = W.C(isFinite(re) ? re : 0, isFinite(im) ? im : 0);
+    [['re', alpha.re], ['im', alpha.im]].forEach(([k, v]) => {
+      const s = $(k + 'S');
+      const lim = Math.max(2, Math.ceil(Math.abs(v) * 1.1 * 2) / 2);
+      if (+s.max !== lim) { s.min = -lim; s.max = lim; }
+      if (!fromSlider) s.value = v;
+      if (document.activeElement !== $(k + 'N')) $(k + 'N').value = (+v).toFixed(2);
+    });
+  }
+  ['re', 'im'].forEach(k => {
+    $(k + 'S').addEventListener('input', () => { setAlpha(+$('reS').value, +$('imS').value, true); schedule(true); });
+    $(k + 'S').addEventListener('change', () => schedule(false));
+    $(k + 'N').addEventListener('input', () => { const v = parseFloat($(k + 'N').value); if (isFinite(v)) { setAlpha(k === 're' ? v : alpha.re, k === 'im' ? v : alpha.im, false); schedule(false); } });
+  });
+
+  /* ---------- compute + render, coalesced to one per frame ---------- */
+  let pending = false, quickMode = false, settleTimer = 0;
+  function schedule(quick) {
+    quickMode = quick;
+    if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; run(quickMode); }); }
+    clearTimeout(settleTimer);
+    if (quick) settleTimer = setTimeout(() => schedule(false), 180); // full resolution once dragging pauses
+  }
+
+  function run(quick) {
+    if (!tree) return;
+    const t0 = performance.now();
+    let r;
+    try {
+      const st = W.buildState(tree, alpha), mo = W.moments(st.psi), g = W.chooseGrid(mo);
+      let P = quick ? Math.min(61, g.P) : g.P; if (P % 2 === 0) P++;
+      r = Object.assign({ L: g.L, P }, st, mo, W.wignerGrid(st.psi, g.L, P));
+    } catch (e) { $('err').textContent = e.message; return; }
+    const t1 = performance.now();
+    last = r;
+    stats(r);
+    render(false);
+    $('timing').textContent = `computed in ${(t1 - t0).toFixed(0)} ms · drawn in ${(performance.now() - t1).toFixed(0)} ms · Fock space N = ${r.N}`;
+    writeHash();
+  }
+
+  function stats(r) {
+    $('sUnc').textContent = (2 * r.dx * r.dp).toFixed(3);
+    $('sN').textContent = r.n.toFixed(3);
+    $('sXP').textContent = `${r.x.toFixed(2)}, ${r.p.toFixed(2)}`;
+    let neg = 0; const h2 = r.h * r.h; for (let k = 0; k < r.W.length; k++) if (r.W[k] < 0) neg -= r.W[k] * h2;
+    $('sNeg').textContent = neg < 5e-4 ? '0 (classical-like)' : neg.toFixed(3);
+    const w = [];
+    if (r.zero) w.push('This operator sends |0⟩ to zero (e.g. a|0⟩ = 0), so the plot shows |0⟩.');
+    if (r.tail > 1e-4) w.push('The state reaches the edge of the truncated Fock space, so the plot may be imprecise. Try a smaller |α|.');
+    $('warn').textContent = w.join(' ');
+  }
+
+  /* ---------- 3D plot ---------- */
+  function themeColors() {
+    const s = getComputedStyle(document.body), dark = document.body.classList.contains('dark');
+    return { text: s.getPropertyValue('--text').trim(), grid: dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)', zero: dark ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.45)', bg: s.getPropertyValue('--bg').trim(), dark };
+  }
+
+  function render(themeOnly) {
+    if (!last) return;
+    if (view === '2d') return draw2d();
+    if (!window.Plotly) { setTimeout(() => render(themeOnly), 200); return; }
+    const r = last, P = r.P, L = r.L, col = themeColors();
+    const z = new Array(P); for (let j = 0; j < P; j++) z[j] = Array.from(r.W.subarray(j * P, (j + 1) * P));
+    let wmax = 0, wmin = 0; for (const v of r.W) { if (v > wmax) wmax = v; if (v < wmin) wmin = v; }
+    const amp = Math.max(wmax, -wmin);
+    // marginals, scaled to the height of W like the original plot
+    const rx = Array.from(r.rhoX), rp = new Array(P);
+    for (let j = 0; j < P; j++) { let s = 0; for (let i = 0; i < P; i++) s += r.W[j * P + i]; rp[j] = Math.max(0, s * r.h); }
+    const sx = amp / Math.max(...rx, 1e-12), sp = amp / Math.max(...rp, 1e-12);
+    const xs = Array.from(r.xs), ps = Array.from(r.ps);
+    const ax = { showbackground: false, gridcolor: col.grid, zerolinecolor: col.zero, color: col.text };
+    const data = [
+      { type: 'surface', x: xs, y: ps, z, colorscale: 'Viridis', cmin: wmin, cmax: wmax,
+        contours: { z: { show: true, usecolormap: true, project: { z: true } } },
+        colorbar: { title: { text: 'W(x,p)', side: 'right', font: { color: col.text } }, thickness: 14, len: 0.6, tickfont: { color: col.text } },
+        hovertemplate: 'x=%{x:.2f}<br>p=%{y:.2f}<br>W=%{z:.4f}<extra></extra>' },
+      { type: 'scatter3d', mode: 'lines', x: xs, y: xs.map(() => L * 0.98), z: rx.map(v => v * sx), line: { color: '#1f77b4', width: 4 }, name: '|ψ(x)|²', hoverinfo: 'skip' },
+      { type: 'scatter3d', mode: 'lines', x: ps.map(() => L * 0.98), y: ps, z: rp.map(v => v * sp), line: { color: '#7ad151', width: 4 }, name: '|ψ(p)|²', hoverinfo: 'skip' },
+    ];
+    const layout = {
+      uirevision: 'keep', paper_bgcolor: col.bg, font: { family: 'Crimson Text, serif', color: col.text },
+      margin: { l: 0, r: 0, t: 10, b: 0 }, showlegend: true, legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)' },
+      scene: { xaxis: Object.assign({ title: 'x', range: [-L, L] }, ax), yaxis: Object.assign({ title: 'p', range: [-L, L] }, ax),
+               zaxis: Object.assign({ title: 'W(x,p)', range: [-amp, amp * 1.1] }, ax),
+               aspectratio: { x: 1, y: 1, z: 0.7 }, camera: { eye: { x: 1.5, y: 1.5, z: 0.8 } } },
+    };
+    Plotly.react('plot3d', data, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['resetCameraLastSave3d'] });
+    $('loading').style.display = 'none';
+  }
+
+  /* ---------- 2D top view (own canvas, very fast) ---------- */
+  const VIRIDIS = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
+  function viridis(t) { t = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1); const i = Math.min(VIRIDIS.length - 2, Math.floor(t)), f = t - i, a = VIRIDIS[i], b = VIRIDIS[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+  function draw2d() {
+    const r = last, P = r.P, cv = $('cv2'), g = cv.getContext('2d'), S = cv.width, pad = 56, D = S - 2 * pad, col = themeColors();
+    let wmin = 0, wmax = 0; for (const v of r.W) { if (v > wmax) wmax = v; if (v < wmin) wmin = v; }
+    g.fillStyle = col.bg; g.fillRect(0, 0, S, S);
+    const img = g.createImageData(P, P);
+    for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) {
+      const c = viridis((r.W[j * P + i] - wmin) / (wmax - wmin || 1)), k = ((P - 1 - j) * P + i) * 4;
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    const off = document.createElement('canvas'); off.width = P; off.height = P; off.getContext('2d').putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(off, pad, pad, D, D);
+    g.strokeStyle = col.text; g.strokeRect(pad, pad, D, D);
+    g.fillStyle = col.text; g.font = '16px Crimson Text, serif'; g.textAlign = 'center';
+    for (let t = -Math.floor(r.L); t <= r.L; t += Math.max(1, Math.round(r.L / 4))) {
+      const u = pad + (t + r.L) / (2 * r.L) * D;
+      g.fillText(t, u, pad + D + 20); g.fillText(t, pad - 18, pad + D - (u - pad) + 5);
+    }
+    g.fillText('x', pad + D / 2, pad + D + 42); g.fillText('p', pad - 40, pad + D / 2);
+    g.fillText(`W ranges from ${wmin.toFixed(3)} to ${wmax.toFixed(3)}`, S / 2, pad - 20);
+    $('loading').style.display = 'none';
+  }
+
+  $('v3').onclick = () => { view = '3d'; $('v3').classList.add('on'); $('v2').classList.remove('on'); $('plot3d').style.display = ''; $('plot2d').style.display = 'none'; render(); };
+  $('v2').onclick = () => { view = '2d'; $('v2').classList.add('on'); $('v3').classList.remove('on'); $('plot3d').style.display = 'none'; $('plot2d').style.display = 'flex'; render(); };
+
+  /* ---------- wiring ---------- */
+  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="ghost" data-i="${i}">${p[0]}</button>`).join('');
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const p = PRESETS[+b.dataset.i]; setExpr(p[1], p[2]); } });
+  $('go').onclick = commitExpr;
+  $('expr').addEventListener('keydown', e => { if (e.key === 'Enter') commitExpr(); });
+
+  const h = readHash();
+  if (h.e) { setAlpha(isFinite(h.re) ? h.re : 0, isFinite(h.im) ? h.im : 0); setExpr(h.e); }
+  else setExpr(PRESETS[0][1], PRESETS[0][2]);
+})();
+</script>
+</body>
+</html>

@@ -240,7 +240,7 @@
         .tile p { margin: 0 0 10px; font-size: 1.08rem; }
         .tile .more { font-size: 1rem; }
         .frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin: 14px 0 8px; background: var(--panel); }
-        .frame iframe { width: 100%; height: 560px; border: 0; display: block; }
+        .frame iframe { width: 100%; height: 640px; border: 0; display: block; }
         .frame .placeholder { height: 560px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
 
         /* honours */
@@ -427,7 +427,7 @@
                 <div class="section-head"><h2>Projects</h2><span>Tools and writing</span></div>
                 <div class="tile" style="margin-bottom: 18px;">
                     <h3><i class="fas fa-wave-square"></i>The Wigner Plotter</h3>
-                    <p>An interactive tool to visualise how any operator acts on the quantum harmonic oscillator's ground state. Below is a cat state; try your own at <a href="https://wigner.onrender.com/" target="_blank">wigner.onrender.com</a>.</p>
+                    <p>An interactive tool to visualise how any operator acts on the quantum harmonic oscillator's ground state. Below is a cat state: drag the α sliders or type your own operator, or <a href="wigner/" target="_blank">open it full screen</a>.</p>
                     <div class="frame" id="wignerFrame"><div class="placeholder">Loading the Wigner Plotter…</div></div>
                 </div>
                 <div class="grid2">
@@ -562,7 +562,7 @@
 
             // load the Wigner Plotter only when it scrolls near view
             const frame = document.getElementById('wignerFrame');
-            const loadFrame = () => { frame.innerHTML = '<iframe src="https://wigner.onrender.com/" title="The Wigner Plotter" loading="lazy"></iframe>'; };
+            const loadFrame = () => { frame.innerHTML = '<iframe src="wigner/" title="The Wigner Plotter" loading="lazy"></iframe>'; };
             if ('IntersectionObserver' in window) {
                 const fio = new IntersectionObserver(es => { if (es[0].isIntersecting) { fio.disconnect(); loadFrame(); } }, { rootMargin: '300px' });
                 fio.observe(frame);
@@ -636,7 +636,8 @@
         ];
         const pages = [
             { title: 'Explainer: neural networks for electrons (Fermi Sets paper)', url: 'papers/fermi-sets/', text: 'neural network electrons wavefunction variational monte carlo diffusion monte carlo quantum dot fermi sets' },
-            { title: 'Explainer: muons in the stratosphere (beamtest paper)', url: 'papers/muons/', text: 'muon balloon cern beamline scintillator sipm cherenkov landau temperature' }
+            { title: 'Explainer: muons in the stratosphere (beamtest paper)', url: 'papers/muons/', text: 'muon balloon cern beamline scintillator sipm cherenkov landau temperature' },
+            { title: 'The Wigner Plotter', url: 'wigner/', text: 'wigner function harmonic oscillator cat state coherent squeezed fock phase space quantum optics' }
         ];
         const articleCache = new Map();
         const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
