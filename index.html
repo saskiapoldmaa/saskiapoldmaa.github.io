@@ -14,27 +14,29 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
     <style>
         :root {
-            --accent: hsl(235, 81%, 59%);
-            --accent-deep: #1a237e;
-            --accent-soft: hsla(235, 81%, 59%, .12);
+            --accent: #7f6df2;
+            --accent-deep: #5b45d6;
+            --accent-soft: rgba(127, 109, 242, .12);
+            --accent-glow: rgba(127, 109, 242, .32);
             --bg: #ffffff;
-            --panel: #f7f7f9;
-            --text: #1d1d24;
-            --muted: #6c6c7a;
-            --line: #e6e6ee;
+            --panel: #f6f6f6;
+            --text: #222222;
+            --muted: #6e6e6e;
+            --line: #e3e3e3;
             --nav-w: 270px;
             --head-h: 56px;
         }
 
         body.dark {
-            --accent: #8a9eff;
-            --accent-deep: #b8c4ff;
-            --accent-soft: rgba(138, 158, 255, .16);
-            --bg: #121214;
-            --panel: #1b1b20;
-            --text: #f0f0f3;
-            --muted: #9a9aab;
-            --line: #2b2b33;
+            --accent: #a882ff;
+            --accent-deep: #c9b2ff;
+            --accent-soft: rgba(168, 130, 255, .15);
+            --accent-glow: rgba(168, 130, 255, .35);
+            --bg: #1e1e1e;
+            --panel: #262626;
+            --text: #e8e8e8;
+            --muted: #9e9e9e;
+            --line: #363636;
         }
 
         * { box-sizing: border-box; }
@@ -173,7 +175,7 @@
         .search-result-title { color: var(--accent); font-weight: 600; }
         .search-result-snippet { color: var(--muted); font-size: .92rem; }
         mark { background: #fff3a6; color: inherit; padding: 0 2px; border-radius: 2px; }
-        body.dark mark { background: #6b5d00; }
+        body.dark mark { background: rgba(168, 130, 255, .38); color: #fff; }
 
         /* ---------- main ---------- */
         #main-container {
@@ -200,7 +202,7 @@
         .hero .photo img { width: 210px; height: 210px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 6px var(--accent-soft); transition: transform .4s; }
         .hero .photo img:hover { transform: rotate(-3deg) scale(1.02); }
         .social { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
-        .social a { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: rgb(139, 139, 189); font-size: 1.25rem; transition: background-color .2s, color .2s, transform .2s; }
+        .social a { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.25rem; transition: background-color .2s, color .2s, transform .2s; }
         .social a:hover { background: var(--accent-soft); color: var(--accent); transform: translateY(-2px); text-decoration: none; }
         .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
         .chip { font-size: .95rem; padding: 3px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
@@ -218,7 +220,7 @@
             padding: 18px; align-items: center;
             transition: transform .25s ease, box-shadow .25s ease, border-color .25s;
         }
-        .paper:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(30, 40, 120, .10); border-color: var(--accent-soft); }
+        .paper:hover { transform: translateY(-3px); box-shadow: 0 14px 34px var(--accent-soft); border-color: var(--accent); }
         .paper canvas { width: 100%; height: auto; aspect-ratio: 26 / 17; border-radius: 10px; background: var(--bg); display: block; }
         .paper .plain { font-size: 1.45rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; }
         .paper .formal { font-style: italic; color: var(--muted); font-size: 1.02rem; margin: 0 0 4px; }
@@ -227,7 +229,7 @@
         .tag { display: inline-block; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
         .btns { display: flex; flex-wrap: wrap; gap: 10px; }
         .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; font-size: 1.02rem; background: var(--accent); color: #fff; border: 1px solid var(--accent); transition: transform .2s, box-shadow .2s; }
-        .btn:hover { text-decoration: none; transform: translateY(-1px); box-shadow: 0 6px 16px hsla(235, 81%, 59%, .3); }
+        .btn:hover { text-decoration: none; transform: translateY(-1px); box-shadow: 0 6px 16px var(--accent-glow); }
         .btn.ghost { background: none; color: var(--text); border-color: var(--line); }
         .btn.ghost:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; }
 
@@ -296,7 +298,9 @@
 <body>
     <script>
         // apply saved theme before first paint
-        try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'); } catch (e) {}
+        // dark is the default; only a saved 'light' choice switches it off
+        let savedTheme = null; try { savedTheme = localStorage.getItem('site-theme'); } catch (e) {}
+        if (savedTheme !== 'light') document.body.classList.add('dark');
         if (window.innerWidth > 900) document.body.classList.add('nav-open');
     </script>
 
@@ -548,7 +552,7 @@
         /* ---------- theme ---------- */
         document.getElementById('themeToggle').addEventListener('click', () => {
             const dark = document.body.classList.toggle('dark');
-            try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+            try { localStorage.setItem('site-theme', dark ? 'dark' : 'light'); } catch (e) {}
         });
 
         /* ---------- home page behaviour ---------- */
@@ -591,7 +595,7 @@
                         const v = (Math.sin(Math.PI * a) * Math.sin(2 * Math.PI * b) - Math.sin(2 * Math.PI * a) * Math.sin(Math.PI * b)) / 1.54
                             + 0.25 * Math.sin(ph) * (Math.sin(Math.PI * a) * Math.sin(3 * Math.PI * b) - Math.sin(3 * Math.PI * a) * Math.sin(Math.PI * b));
                         const k = Math.max(-1, Math.min(1, v)), m = Math.abs(k);
-                        const base = dark ? 24 : 255;
+                        const base = dark ? 30 : 255;
                         const col = k > 0 ? [base + m * (80 - base), base + m * (100 - base), base + m * (235 - base)] : [base + m * (230 - base), base + m * (80 - base), base + m * (90 - base)];
                         for (let dj = 0; dj < step; dj++) for (let di = 0; di < step; di++) {
                             const p = ((j + dj) * W + i + di) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
@@ -603,7 +607,7 @@
                     g.fillStyle = bg; g.fillRect(0, 0, W, H);
                     if (Math.random() < .08) muons.push({ x: W * (.15 + Math.random() * .7), y: -10, vx: (Math.random() - .5) * 1.5, vy: 6 + Math.random() * 2 });
                     const tx = W / 2 - 120, ty = H - 110, tw = 240, th = 48;
-                    g.fillStyle = flash > 0 ? `rgba(110,135,255,${.25 + flash / 18})` : 'rgba(110,135,255,.18)';
+                    g.fillStyle = flash > 0 ? `rgba(168,130,255,${.25 + flash / 18})` : 'rgba(168,130,255,.18)';
                     g.fillRect(tx, ty, tw, th); g.strokeStyle = accent; g.lineWidth = 2; g.strokeRect(tx, ty, tw, th);
                     muons.forEach(m => { const py = m.y; m.x += m.vx; m.y += m.vy; if (py < ty && m.y >= ty && m.x > tx && m.x < tx + tw) flash = 10;
                         g.strokeStyle = '#e8743b'; g.lineWidth = 3; g.beginPath(); g.moveTo(m.x - m.vx * 5, m.y - m.vy * 5); g.lineTo(m.x, m.y); g.stroke(); });

@@ -131,7 +131,7 @@
     const c=colors(); g.clearRect(0,0,W,H);
     if(Math.random()<0.06) ms.push({x:W*0.2+Math.random()*W*0.6,y:-10,vx:(Math.random()-.5)*1.2,vy:5+Math.random()*2});
     const tx=W/2-90,ty=H-80,tw=180,th=36;
-    g.fillStyle=flash>0?`rgba(120,140,255,${0.25+flash/20})`:c.accentSoft; g.fillRect(tx,ty,tw,th);
+    g.fillStyle=flash>0?`rgba(168,130,255,${0.25+flash/20})`:c.accentSoft; g.fillRect(tx,ty,tw,th);
     g.strokeStyle=c.accent;g.strokeRect(tx,ty,tw,th);
     g.fillStyle=c.text;g.fillRect(tx+tw/2-8,ty+th,16,10);
     g.font='14px Crimson Text, serif';g.fillStyle=c.muted;g.fillText('plastic scintillator tile',tx+tw+12,ty+16);g.fillText('SiPM light sensor',tx+tw/2+16,ty+th+12);

@@ -1,11 +1,11 @@
 :root{
-  --bg:#ffffff; --panel:#f6f6f9; --text:#1d1d24; --muted:#6c6c7a; --grid:#e4e4ec;
-  --accent:hsl(235,81%,59%); --accent-soft:hsla(235,81%,59%,.18); --accent2:#e8743b;
+  --bg:#ffffff; --panel:#f6f6f6; --text:#222222; --muted:#6e6e6e; --grid:#e3e3e3;
+  --accent:#7f6df2; --accent-soft:rgba(127,109,242,.16); --accent2:#e8743b;
   --serif:"Crimson Text", Georgia, serif;
 }
 body.dark{
-  --bg:#121214; --panel:#1c1c21; --text:#f0f0f3; --muted:#9a9aab; --grid:#2c2c35;
-  --accent:#8a9eff; --accent-soft:rgba(138,158,255,.22); --accent2:#ff9a62;
+  --bg:#1e1e1e; --panel:#262626; --text:#e8e8e8; --muted:#9e9e9e; --grid:#363636;
+  --accent:#a882ff; --accent-soft:rgba(168,130,255,.2); --accent2:#ff9a62;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}

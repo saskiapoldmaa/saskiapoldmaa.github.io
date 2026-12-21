@@ -13,18 +13,16 @@ const themeListeners = [];
 function onTheme(fn) { themeListeners.push(fn); }
 
 (function theme() {
-  let dark = false;
-  try { dark = localStorage.getItem('theme') === 'dark'; } catch (e) {}
-  if (!dark && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) {
-    try { if (localStorage.getItem('theme') === null) dark = true; } catch (e) { dark = true; }
-  }
+  // dark is the default; only a saved 'light' choice switches it off
+  let dark = true;
+  try { dark = localStorage.getItem('site-theme') !== 'light'; } catch (e) {}
   document.body.classList.toggle('dark', dark);
   document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('themeBtn');
     if (btn) btn.addEventListener('click', () => {
       dark = !document.body.classList.contains('dark');
       document.body.classList.toggle('dark', dark);
-      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      try { localStorage.setItem('site-theme', dark ? 'dark' : 'light'); } catch (e) {}
       themeListeners.forEach(f => f());
     });
   });
