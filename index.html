@@ -4,1088 +4,705 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saskia's Physics Archvive</title>
+    <title>Saskia Põldmaa · Physics</title>
+    <meta name="description" content="Saskia Põldmaa, physics student at MIT. Research on neural-network quantum Monte Carlo, interactive explainers, and learning materials for experimental particle physics.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
-        rel="stylesheet">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles/a11y-light.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-    <script>hljs.highlightAll();</script>
     <style>
-
-        body {
-            margin: 0;
-            font-family: "Crimson Text", serif;
-            font-weight: 400;
-            font-style: normal;
-            background-color: #ffffff;
-            transition: background-color 0.3s, color 0.3s;
-            padding-top: 50px;
-        }
-
-        pre {
-            background-color: #f4f4f4;
-            padding: 10px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-family: "Courier New", monospace;
+        :root {
+            --accent: hsl(235, 81%, 59%);
+            --accent-deep: #1a237e;
+            --accent-soft: hsla(235, 81%, 59%, .12);
+            --bg: #ffffff;
+            --panel: #f7f7f9;
+            --text: #1d1d24;
+            --muted: #6c6c7a;
+            --line: #e6e6ee;
+            --nav-w: 270px;
+            --head-h: 56px;
         }
 
         body.dark {
-            background-color: #121212;
-            color: #f0f0f0;
+            --accent: #8a9eff;
+            --accent-deep: #b8c4ff;
+            --accent-soft: rgba(138, 158, 255, .16);
+            --bg: #121214;
+            --panel: #1b1b20;
+            --text: #f0f0f3;
+            --muted: #9a9aab;
+            --line: #2b2b33;
         }
 
-        h2 {
-            font-size: 2rem;
-            color: hsl(235, 81%, 59%);
-            display: block;  /* Make it full width */
-            width: 80%;  /* Adjust width */
-            max-width: 900px;  /* Optional: Set a maximum width */
-        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
-        nav {
-            background-color: #f7f7f7;
-            width: 250px;
-            height: 100vh;
-            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            font-weight: normal;
-            transition: background-color 0.3s;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        
-        #sidebar {
-            padding: 20px;
-            overflow-y: auto;
-            flex-grow: 1;
-            padding-bottom: 60px; /* Extra space at the bottom for better scrolling */
-        }
-
-        nav.dark {
-            background-color: #333;
-        }
-
-        nav ul {
-            list-style: none;
-            padding: 0;
+        body {
             margin: 0;
-        }
-
-        nav ul li {
-            margin: 15px 0;
-            cursor: pointer;
-        }
-
-        nav ul li a {
-            text-decoration: none;
-            color: black;
+            font-family: "Crimson Text", Georgia, serif;
             font-size: 1.2rem;
-            transition: color 0.3s;
+            line-height: 1.6;
+            background: var(--bg);
+            color: var(--text);
+            transition: background-color .3s, color .3s;
         }
 
-        nav ul li a:active,
-        nav ul li a:focus {
-            color: hsl(235, 81%, 59%);
-            outline: none;
-        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
 
-        nav ul li a.clicked {
-            color: hsl(235, 81%, 59%);
-        }
-
-        /* This rule is no longer needed as we're using the more specific rule above */
-        /* nav ul li a.dark {
-            color: #f0f0f0;
-        } */
-
-        /* Dark mode styles for all icons */
-        body.dark .icon,
-        body.dark .fab,
-        body.dark .fas,
-        body.dark nav ul li a {
-            color: #f0f0f0 !important;
-        }
-        
-        /* Ensure GitHub icon is white in dark mode */
-        /* GitHub icon styles */
-        .fab.fa-github {
-            color: #000000;  /* Black in light mode */
-        }
-        
-        body.dark .fab.fa-github {
-            color: #f0f0f0 !important;  /* White in dark mode */
-        }
-
-        nav ul .submenu {
-            display: none;
-            padding-left: 20px;
-            font-weight: normal;
-            font-size: 1.2rem;
-        }
-
+        /* ---------- header ---------- */
         header {
+            position: fixed;
+            top: 0; right: 0;
+            left: 0;
+            height: var(--head-h);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 20px;
-            background-color: #f0f0f0;
-            /* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); */
+            padding: 0 22px;
+            z-index: 40;
+            background: color-mix(in srgb, var(--bg) 82%, transparent);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            transition: left .3s ease, background-color .3s;
+        }
+
+        body.nav-open header { left: var(--nav-w); }
+
+        header ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; align-items: center; }
+
+        .icon-btn {
+            width: 38px; height: 38px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            border: none; background: none;
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color .2s, color .2s;
+        }
+
+        .icon-btn:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+
+        /* ---------- sidebar ---------- */
+        nav#sidebar {
             position: fixed;
-            height: auto;
-            top: 0;
-            width: 97%;
-
-            z-index: 10;
-            transition: background-color 0.3s;
+            top: 0; bottom: 0;
+            left: calc(-1 * var(--nav-w));
+            width: var(--nav-w);
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            padding: 22px 20px 60px;
+            overflow-y: auto;
+            z-index: 50;
+            transition: left .3s ease, background-color .3s;
         }
 
-        header.dark {
-            background-color: #333;
-        }
+        body.nav-open nav#sidebar { left: 0; }
 
-        header .left ul,
-        header .right ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            gap: 15px;
-        }
+        #sidebar .brand { display: block; margin: 4px 0 18px; }
+        #sidebar .brand h1 { font-size: 1.55rem; line-height: 1.15; margin: 0; color: var(--accent); transition: color .2s; }
+        #sidebar .brand:hover { text-decoration: none; }
+        #sidebar .brand:hover h1 { color: var(--accent-deep); }
+        #sidebar .brand span { display: block; color: var(--muted); font-size: 1rem; margin-top: 4px; }
 
-        header .left ul li,
-        header .right ul li {
-            font-size: 1rem;
+        #sidebar ul { list-style: none; margin: 0; padding: 0; }
+        #sidebar > ul > li { margin: 4px 0; }
+
+        #sidebar .nav-item {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1.15rem;
+            font-family: inherit;
+            background: none; border: none; text-align: left;
             cursor: pointer;
+            transition: background-color .2s, color .2s;
         }
 
-        .icon {
-            font-size: 20px;
-            cursor: pointer;
-        }
+        #sidebar .nav-item:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+        #sidebar .nav-item.active { color: var(--accent); }
+        #sidebar .nav-item .chev { font-size: .75rem; transition: transform .25s; }
+        #sidebar .open > .nav-item .chev { transform: rotate(90deg); }
+        #sidebar .label { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 18px 10px 4px; }
 
-        .container {
-            margin-left: 50px;
-            padding-top: 60px;
-            padding: 20px;
-        }
+        .submenu { max-height: 0; overflow: hidden; transition: max-height .35s ease; padding-left: 12px; }
+        .open > .submenu { max-height: 600px; }
+        .submenu a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--muted); font-size: 1.05rem; }
+        .submenu a:hover, .submenu a.active { color: var(--accent); background: var(--accent-soft); text-decoration: none; }
 
-        /* Limit article width for better readability */
-        #main-container {
-            max-width: 1200px; /* adjust this value if you want wider/narrower text */
-            margin-right: 40px; /* keep a right gutter when sidebar is visible */
-            box-sizing: border-box;
-        }
+        #scrim { display: none; }
 
-        .main-content {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .content {
-            font-size: 1.2rem;
-            flex: 1;
-            width: 70%;
-            text-align: left;
-            padding-top: 40px;
-            margin-right: 100px;
-            max-width: 50%;
-        }
-
-        .image {
-            flex: 1;
-            min-width: 200px;
-            text-align: center;  /* ✅ Centers contents inside this column */
-            position: relative;  /* allows child relative offsets to make sense */
-        }
-
-        .main-content h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-        }
-
-        .main-content p {
-            font-size: 1.2rem;
-            margin-bottom: 20px;
-        }
-
-        .profile-image {
-            margin-top: -650px; 
-            margin-left: -200px;
-        }
-
-        .profile-image img {
-            width: 200px;
-            max-width: 100%;
-            border-radius: 100%;
-            margin-bottom: 10px;
-        }
-
-        .image .social-icons {
-            display: flex;
-            justify-content: center;  /* ✅ centers icons horizontally */
-            align-items: center;
-            margin-top: 0px;
-            position: relative;
-            left: -100px; /* keep same offset as your profile-image */
-        }
-
-
-
-        .social-icons a {
-            margin: 10px;
-            font-size: 1.5rem;
-            text-decoration: none;
-            color: black;
-            display: inline-block;
-            transition: color 0.3s;
-        }
-
-        .social-icons a:hover {
-            color: hsl(235, 81%, 59%);
-        }
-
-        .language-toggle {
-            display: flex;
-            align-items: left;
-            gap: 0px;
-            /* Reduce the gap between buttons */
-        }
-
-        .language-toggle button {
-            background: none;
-            border: none;
-            font-size: 16px;
-            color: black;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .language-toggle button.active {
-            color: hsl(234, 12%, 47%);
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 200px;
-            font-size: 0.9rem;
-            color: #888;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        .search-container {
-            position: relative;
-            display: flex;
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-        }
-        .search-container::before {
-            content: '\f002';
-            font-family: 'Font Awesome 5 Free';
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #888;
-            font-size: 12px;
-            z-index: 1002;
-            pointer-events: none;
-            transition: all 0.2s ease;
-        }
-
+        /* ---------- search ---------- */
         #searchWrapper {
             position: fixed;
-            top: 6px;
-            left: 50%;
-            transform: translateX(-50%) scale(0.9);
-            width: 800px;
-            max-width: 85%;
-            display: none;
-            z-index: 1001;
-            opacity: 0;
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            top: 10px; left: 50%;
+            width: 620px; max-width: 86%;
+            transform: translateX(-50%) translateY(-6px);
+            opacity: 0; pointer-events: none;
+            z-index: 60;
+            transition: opacity .2s, transform .2s;
         }
-        
-        #searchWrapper.show {
-            opacity: 1;
-            transform: translateX(-50%) scale(1);
-        }
+
+        #searchWrapper.show { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
 
         #searchBox {
-            width: 100%;
-            padding: 5px 12px 5px 30px;
-            border: 1px solid #e0e0e0;
-            border-radius: 18px;
-            font-size: 13px;
-            font-family: "Crimson Text", serif;
-            background: white;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
-            transition: all 0.2s ease;
+            width: 100%; height: 38px;
+            padding: 0 14px 0 36px;
+            border: 1px solid var(--line); border-radius: 19px;
+            font: inherit; font-size: 1rem;
+            background: var(--bg); color: var(--text);
             outline: none;
-            height: 30px;
-            box-sizing: border-box;
-            position: relative;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .08);
         }
 
-        #searchBox:focus {
-            transform: scale(1.02);
-            border-color: hsl(235, 81%, 59%);
-            box-shadow: 0 2px 12px rgba(94, 114, 228, 0.15);
+        #searchBox:focus { border-color: var(--accent); }
+        #searchWrapper::before { content: '\f002'; font-family: 'Font Awesome 5 Free'; font-weight: 900; position: absolute; left: 14px; top: 10px; font-size: 13px; color: var(--muted); }
+
+        #searchResults { margin-top: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; max-height: 400px; overflow-y: auto; box-shadow: 0 8px 30px rgba(0, 0, 0, .1); }
+        #searchResults:empty { display: none; }
+        .search-result { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid var(--line); font-size: 1rem; }
+        .search-result:last-child { border-bottom: none; }
+        .search-result:hover { background: var(--accent-soft); }
+        .search-result-title { color: var(--accent); font-weight: 600; }
+        .search-result-snippet { color: var(--muted); font-size: .92rem; }
+        mark { background: #fff3a6; color: inherit; padding: 0 2px; border-radius: 2px; }
+        body.dark mark { background: #6b5d00; }
+
+        /* ---------- main ---------- */
+        #main-container {
+            margin-left: 0;
+            padding: calc(var(--head-h) + 30px) 32px 40px;
+            transition: margin-left .3s ease;
         }
 
-        #searchWrapper.show {
-            opacity: 1;
-            transform: translateX(-50%) scale(1);
+        body.nav-open #main-container { margin-left: var(--nav-w); }
+
+        .page { max-width: 980px; margin: 0 auto; }
+        .page.article { max-width: 860px; }
+        .fade-in { animation: fade .45s ease both; }
+        @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+        h2 { font-size: 2rem; color: var(--accent); line-height: 1.2; }
+
+        /* hero */
+        .hero { display: grid; grid-template-columns: 1fr 230px; gap: 48px; align-items: center; padding: 18px 0 10px; }
+        .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3rem); line-height: 1.12; margin: 0 0 14px; }
+        .hero h1 em { color: var(--accent); font-style: normal; }
+        .hero p { margin: 0 0 12px; font-size: 1.3rem; }
+        .hero .photo { text-align: center; }
+        .hero .photo img { width: 210px; height: 210px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 6px var(--accent-soft); transition: transform .4s; }
+        .hero .photo img:hover { transform: rotate(-3deg) scale(1.02); }
+        .social { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+        .social a { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: rgb(139, 139, 189); font-size: 1.25rem; transition: background-color .2s, color .2s, transform .2s; }
+        .social a:hover { background: var(--accent-soft); color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .chip { font-size: .95rem; padding: 3px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+
+        .section { margin-top: 64px; scroll-margin-top: calc(var(--head-h) + 16px); }
+        .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+        .section-head h2 { margin: 0 0 8px; }
+        .section-head span { color: var(--muted); font-size: 1rem; }
+
+        /* research cards */
+        .papers { display: grid; gap: 22px; }
+        .paper {
+            display: grid; grid-template-columns: 260px 1fr; gap: 24px;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+            padding: 18px; align-items: center;
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s;
+        }
+        .paper:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(30, 40, 120, .10); border-color: var(--accent-soft); }
+        .paper canvas { width: 100%; height: auto; aspect-ratio: 26 / 17; border-radius: 10px; background: var(--bg); display: block; }
+        .paper .plain { font-size: 1.45rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; }
+        .paper .formal { font-style: italic; color: var(--muted); font-size: 1.02rem; margin: 0 0 4px; }
+        .paper .authors { font-size: .98rem; color: var(--muted); margin: 0 0 12px; }
+        .paper .authors b { color: var(--text); }
+        .tag { display: inline-block; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+        .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; font-size: 1.02rem; background: var(--accent); color: #fff; border: 1px solid var(--accent); transition: transform .2s, box-shadow .2s; }
+        .btn:hover { text-decoration: none; transform: translateY(-1px); box-shadow: 0 6px 16px hsla(235, 81%, 59%, .3); }
+        .btn.ghost { background: none; color: var(--text); border-color: var(--line); }
+        .btn.ghost:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; }
+
+        /* projects */
+        .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+        .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; transition: transform .25s, border-color .25s; }
+        .tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+        .tile h3 { margin: 0 0 6px; font-size: 1.3rem; }
+        .tile h3 i { color: var(--accent); margin-right: 8px; font-size: 1rem; }
+        .tile p { margin: 0 0 10px; font-size: 1.08rem; }
+        .tile .more { font-size: 1rem; }
+        .frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin: 14px 0 8px; background: var(--panel); }
+        .frame iframe { width: 100%; height: 560px; border: 0; display: block; }
+        .frame .placeholder { height: 560px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+
+        /* honours */
+        .honours { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .honour { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+        .honour b { display: block; font-size: 1.15rem; }
+        .honour span { color: var(--muted); font-size: 1rem; }
+
+        footer { text-align: center; margin: 90px 0 30px; font-size: .95rem; color: var(--muted); }
+
+        /* markdown articles */
+        .article img { max-width: 100%; height: auto; }
+        .article iframe { max-width: 100%; }
+        .article table { border-collapse: collapse; }
+        .article td, .article th { border: 1px solid var(--line); padding: 4px 10px; }
+        pre { background: var(--panel); padding: 12px; border-radius: 8px; overflow-x: auto; font-family: "Courier New", monospace; font-size: .95rem; }
+        body.dark .hljs { background: transparent; color: #e6e6e6; }
+        .back-home { display: inline-block; margin-bottom: 10px; font-size: 1rem; color: var(--muted); }
+
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.in { opacity: 1; transform: none; }
+
+        @media (max-width: 900px) {
+            body.nav-open #main-container { margin-left: 0; }
+            body.nav-open header { left: 0; }
+            body.nav-open #scrim { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .3); z-index: 45; }
+            .paper { grid-template-columns: 1fr; }
         }
 
-        #searchResults {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            margin-top: 5px;
-            background: white;
-            border-radius: 8px;
-            max-height: 400px;
-            overflow-y: auto;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            border: 1px solid #eaeaea;
-            width: 100%;
-            box-sizing: border-box;
+        @media (max-width: 700px) {
+            #main-container { padding: calc(var(--head-h) + 18px) 18px 30px; }
+            .hero { grid-template-columns: 1fr; gap: 18px; text-align: center; }
+            .hero .photo { order: -1; }
+            .chips { justify-content: center; }
         }
 
-        .search-result {
-            padding: 12px 20px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border-bottom: 1px solid #f5f5f5;
-            font-size: 15px;
-            color: #333;
+        @media print {
+            header, nav, #scrim { display: none !important; }
+            #main-container { margin: 0 !important; padding: 0 !important; }
         }
 
-        .search-result:last-child {
-            border-bottom: none;
-        }
-
-        .search-result:hover {
-            background-color: #f8f9ff;
-            color: hsl(235, 81%, 59%);
-            padding-left: 25px;
-        }
-
-        /* Dark mode styles */
-        .dark #searchBox {
-            background-color: #2d2d2d;
-            border-color: #444;
-            color: #f0f0f0;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        }
-        
-        .dark #searchBox:focus {
-            border-color: hsl(235, 81%, 59%);
-        }
-
-        .dark #searchBox::placeholder {
-            color: #888;
-        }
-
-        .dark #searchResults {
-            background: #333;
-            border-color: #444;
-        }
-
-        .dark .search-result {
-            color: #e0e0e0;
-            border-bottom-color: #444;
-        }
-
-        .dark .search-result:hover {
-            background-color: #3a3a4a;
-        }
-
-        .dark .search-result-title {
-            color: #8a9eff;
-        }
-
-        .dark .search-result-snippet {
-            color: #b3b3b3;
-        }
-
-        .dark mark {
-            background-color: #fff3cd;
-            padding: 0 2px;
-            border-radius: 2px;
-        }
-
-        #searchBox.show {
-            display: block;
-            opacity: 1;
-            visibility: visible;
-        }
-
-
-        #header.active {
-            margin-left: 260px;
-            left: 30px;
-            width: calc(100% - 330px);
-        }
-
-        @media (max-width: 768px) {
-            nav {
-                position: relative;
-                width: 100%;
-                height: auto;
-                overflow: visible;
-            }
-
-            header {
-                left: 0;
-                width: 93%;
-            }
-
-            .container {
-                margin-left: 0;
-            }
-
-            .main-content {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .content,
-            .image {
-                text-align: center;
-            }
-
-            .content {
-                order: 2;
-            }
-
-            h2 {
-                margin: 0;
-            }
-
-            .sidebar ul li a {
-                text-decoration: none;
-                color: #007bff;
-                font-size: 19.2px;
-            }
-
-        }
-
-        #sidebar {
-            width: 250px;
-            position: fixed;
-            left: -300px;
-            /* Initially hidden */
-            top: 0;
-            height: 100%;
-            transition: left 0.3s ease-in-out;
-        }
-
-        #sidebar.active {
-            left: 0;
-            /* Slide in when active */
-        }
-
-        #menu-toggle {
-            top: 10px;
-            left: 10px;
-            cursor: pointer;
-            color: #000;
-            border-radius: 5px;
-        }
-
-        .submenu {
-            display: none;
-        }
-
-        .submenu.active {
-            display: block;
-        }
-
-        #sidebar.active+#main-container {
-            margin-left: 350px;
-        }
-
-        .container.active #header {
-            margin-left: 350px;
-        }
-
-        mark {
-            background-color: yellow;
-        }
-        
-        #sidebar h1 {
-            color: hsl(235, 81%, 59%);  /* Matching the h2 color */
-            transition: color 0.3s ease;
-        }
-        
-        #sidebar h1:hover {
-            color: #1a237e;  /* Deep blue color */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .fade-in { animation: none; }
         }
     </style>
-    <script type="text/javascript" async
-        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js">
-        </script>
-    <script type="text/javascript">
-        MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            }
-        };
+    <script>
+        MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } };
     </script>
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 </head>
 
 <body>
+    <script>
+        // apply saved theme before first paint
+        try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'); } catch (e) {}
+        if (window.innerWidth > 900) document.body.classList.add('nav-open');
+    </script>
 
     <header id="header">
-        <div class="left">
-            <ul>
-                <li id="menu-toggle"><i class="fas fa-bars icon" title="Menu"></i></li>
-                <li><i class="fas fa-adjust icon" title="Toggle Dark/Light Mode" onclick="toggleDarkMode()"></i></li>
-                <li class="search-container">
-                    <i class="fas fa-search icon" id="searchIcon" title="Search"></i>
-                </li>
-            </ul>
-        </div>
-        
-        <!-- Search wrapper will be positioned absolutely -->
-        <div id="searchWrapper">
-            <input type="text" id="searchBox" placeholder="Search articles..." autocomplete="off">
-            <div id="searchResults"></div>
-        </div>
-        <div class="right">
-            <ul>
-                <li><i class="fas fa-print icon" title="Print" onclick="window.print()"></i></li>
-                <li><a href="https://github.com/saskiapoldmaa/COSMOSS" target="_blank"><i class="fab fa-github icon" title="GitHub"></i></a>
-                </li>
-            </ul>
-        </div>
+        <ul>
+            <li><button class="icon-btn" id="menu-toggle" title="Menu" aria-label="Toggle menu"><i class="fas fa-bars"></i></button></li>
+            <li><button class="icon-btn" id="themeToggle" title="Dark / light mode" aria-label="Toggle dark mode"><i class="fas fa-adjust"></i></button></li>
+            <li><button class="icon-btn" id="searchIcon" title="Search" aria-label="Search"><i class="fas fa-search"></i></button></li>
+        </ul>
+        <ul>
+            <li><a class="icon-btn" href="Files/Poldmaa_resume.pdf" target="_blank" title="Resume (PDF)"><i class="fas fa-file-alt"></i></a></li>
+            <li><button class="icon-btn" onclick="window.print()" title="Print"><i class="fas fa-print"></i></button></li>
+            <li><a class="icon-btn" href="https://github.com/saskiapoldmaa" target="_blank" title="GitHub"><i class="fab fa-github"></i></a></li>
+        </ul>
     </header>
 
+    <div id="searchWrapper">
+        <input type="text" id="searchBox" placeholder="Search articles…" autocomplete="off">
+        <div id="searchResults"></div>
+    </div>
+
     <nav id="sidebar">
-        <a href="index.html">
+        <a href="index.html" class="brand" onclick="return goHome(event)">
             <h1 id="sidebar-title">Saskia's Physics Archive</h1>
+            <span>Saskia Põldmaa · MIT Physics</span>
         </a>
         <ul>
-            <li onclick="toggleSubmenu('submenu3')" style="font-size: 1.2rem;" >Signals → Particles</li>
-            <ul id="submenu3" class="submenu">
-                <li><a href="#" onclick="loadArticle('trigger.md')">1. Trigger</a></li>
-                <!-- <li><a href="#" onclick="loadArticle('cherenkov.md')">5. Cherenkov detectors</a></li> -->
-                <li><a href="#" onclick="loadArticle('qdc.md')">5. QDCs and Charge Measurements</a></li>
-                <li><a href="#" onclick="loadArticle('dwc.md')">6. Delay Wire Chambers</a></li>
-                <li><a href="#" onclick="loadArticle('nim.md')">7. Capturing Signals</a></li>
-                <li><a href="#" onclick="loadArticle('daq.md')">8. Data Processing</a></li>
-                <li><a href="#" onclick="loadArticle('randomcoinc.md')">9. Statistical Noise</a></li>
-                </li>
-            </ul>
-            <li onclick="toggleSubmenu('submenu0')" style="font-size: 1.2rem;">Bytes → Physics</li>
-            <ul id="submenu0" class="submenu">
-                <li><a href="#" onclick="loadArticle('tut1.md')">1. First steps in ROOT</a></li>
-                <li><a href="#" onclick="loadArticle('tut11.md')">2. Real Data!</a></li>
-                <li><a href="#" onclick="loadArticle('tut2.md')">3. Working With Raw Data</a></li>
-                <li><a href="#" onclick="loadArticle('tut3.md')">4. Charge Measurements</a></li>
-                <li><a href="#" onclick="loadArticle('tut4.md')">5. Track Reconstruction</a></li>
-                <li><a href="#" onclick="loadArticle('identification.md')">6. Distinguishing Particles</a></li>
-                <li><a href="#" onclick="loadArticle('beamprofile.md')">7. Beam Dynamics</a></li>
-                <li><a href="#" onclick="loadArticle('landau.md')">8. Spectra and Landau distributions </a></li>
-            </ul>
-            <!-- <li onclick="toggleSubmenu('submenu4')" style="font-size: 1.2rem;">Advice</li>
-            <ul id="submenu4" class="submenu">
-                <li><a href="#" onclick="loadArticle('resources.md')">1. Resources</a></li>
-                <li><a href="#" onclick="loadArticle('academic.md')">2. Entering the Academic World</a></li>
-            </ul> -->
-            <li><a href="?show=challenge.md" style="text-decoration: none; color: inherit;">Problem Collection</a></li>
-            <!-- <li onclick="toggleSubmenu('simulations')" style="font-size: 1.2rem; cursor: pointer;">Interactive Simulations</li> -->
-            <ul id="simulations" class="submenu" style="display: none;">
-                <li><a href="#" onclick="loadSimulation('simulations/electric-potential/index.html')">1. Electric Potential</a></li>
-                <!-- Add more simulations here as they're created -->
-            </ul>
-            <li><a href="?show=article.md" style="text-decoration: none; color: inherit;">Beamtest Results</a></li>
-            <li><a href="?show=CV.md" style="text-decoration: none; color: inherit;">CV</a></li>
-            <!-- <li><a href="#" onclick="loadSimulation('../articles/imagemethod.html')">Image Method</a></li> -->
+            <li><a class="nav-item" href="index.html#research" onclick="return goHome(event,'research')">Research</a></li>
+            <li><a class="nav-item" href="index.html#projects" onclick="return goHome(event,'projects')">Projects</a></li>
+            <li><a class="nav-item" href="?show=CV.md" data-article="CV.md">Resume</a></li>
+
+            <li class="label">Explained</li>
+            <li><a class="nav-item" href="papers/fermi-sets/">Neural networks for electrons</a></li>
+            <li><a class="nav-item" href="papers/muons/">Muons in the stratosphere</a></li>
+
+            <li class="label">Learning materials</li>
+            <li>
+                <button class="nav-item" onclick="toggleSubmenu(this)">Signals → Particles <i class="fas fa-chevron-right chev"></i></button>
+                <div class="submenu">
+                    <a href="?show=trigger.md" data-article="trigger.md">1. Trigger</a>
+                    <a href="?show=qdc.md" data-article="qdc.md">5. QDCs and Charge Measurements</a>
+                    <a href="?show=dwc.md" data-article="dwc.md">6. Delay Wire Chambers</a>
+                    <a href="?show=nim.md" data-article="nim.md">7. Capturing Signals</a>
+                    <a href="?show=daq.md" data-article="daq.md">8. Data Processing</a>
+                    <a href="?show=randomcoinc.md" data-article="randomcoinc.md">9. Statistical Noise</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-item" onclick="toggleSubmenu(this)">Bytes → Physics <i class="fas fa-chevron-right chev"></i></button>
+                <div class="submenu">
+                    <a href="?show=tut1.md" data-article="tut1.md">1. First steps in ROOT</a>
+                    <a href="?show=tut11.md" data-article="tut11.md">2. Real Data!</a>
+                    <a href="?show=tut2.md" data-article="tut2.md">3. Working With Raw Data</a>
+                    <a href="?show=tut3.md" data-article="tut3.md">4. Charge Measurements</a>
+                    <a href="?show=tut4.md" data-article="tut4.md">5. Track Reconstruction</a>
+                    <a href="?show=identification.md" data-article="identification.md">6. Distinguishing Particles</a>
+                    <a href="?show=beamprofile.md" data-article="beamprofile.md">7. Beam Dynamics</a>
+                    <a href="?show=landau.md" data-article="landau.md">8. Spectra and Landau distributions</a>
+                </div>
+            </li>
+            <li><a class="nav-item" href="?show=challenge.md" data-article="challenge.md">Problem Collection</a></li>
+            <li><a class="nav-item" href="?show=article.md" data-article="article.md">Beamtest Results</a></li>
         </ul>
     </nav>
+    <div id="scrim" onclick="toggleNav(false)"></div>
 
+    <div id="main-container"></div>
 
-
-
-    <div class="container" id="main-container">
-        <div class="main-content">
-            <div class="content">
-            <h1 id="main-heading" style="margin-top: 70px">Hi! I’m Saskia — a physics student at MIT.</h1>
-
-            <p style="margin-bottom: 30px;">
-                This site collects some of the projects I’ve worked on and the insights I've gained from them. 
-            </p>
-            <p>
-                My latest addition is <a href="https://wigner.onrender.com/">The Wigner Plotter</a>, an interactive tool to visualize how any operator acts on the QHO ground state.  
-            </p>
-
-            <iframe
-                src="https://wigner.onrender.com/"
-                width="1000"
-                height="600"
-                style="margin-top: 20px; border-radius: 8px; border: none;"
-            ></iframe>
-            <p>
-                This is an example of a cat state. For more states, visit <a href="https://wigner.onrender.com/">https://wigner.onrender.com/</a>
-            </p>
-
-            <p>I've also written learning materials for anyone wishing to dive into experimental particle physics. These have been compiled from my time experimenting with <a href="https://isef.net/project/phys003-balloon-borne-muon-flux-studies">homemade muon detectors</a> and conducting a small-scale experiment at CERN, thanks to the <a href="https://beamlineforschools.cern/">Beamline for Schools Competition</a></p>
-            <ul>
-                <li>
-                <strong>Signals → Particles:</strong> discusses the experimental side, introducing various detectors and data acquisition techniques.
-                <li>
-                <strong>Bytes → Physics:</strong> includes data analysis tutorials using ROOT — the go-to software, used everywhere from at-home experiments to the LHC. 
-                </li>
-                <li>
-                <strong>Problem Collection:</strong> some of my favorite physics olympiad problems.
-            </ul>
-
-            <p style="margin-top: 40px; font-size: 0.95rem; color: #666;">
-                Last updated: <span id="lastUpdated"></span>
-            </p>
-            </div>
-
-            <div class="image">
-            <div class="profile-image">
-                <img src="articles/images/nunnupilt.jpg" alt="Profile Image">
-            </div>
-            <div class="social-icons">
-                <a href="mailto:saskia.poldmaa@gmail.com" style="color: rgb(139, 139, 189);" title="Email">
-                <i class="fas fa-envelope"></i>
-                </a>
-                <a
-                href="https://ee.linkedin.com/in/saskia-p%C3%B5ldmaa-2a3b72266"
-                style="color: rgb(139, 139, 189);"
-                target="_blank"
-                title="LinkedIn"
-                >
-                <i class="fab fa-linkedin"></i>
-                </a>
-            </div>
-            </div>
-        </div>
-        </div>
-
-
-    <footer>Saskia Põldmaa, 2025</footer>
-
-    <script>
-        // Get the last modified date of the document
-        const lastUpdated = new Date(document.lastModified);
-
-        // Format the date as "Month Day, Year" (e.g., "January 26, 2025")
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        const formattedDate = lastUpdated.toLocaleDateString("en-US", options);
-
-        // Insert the formatted date into the footer
-        document.getElementById("lastUpdated").textContent = formattedDate;
-
-        let isDarkMode = false;
-
-        function toggleDarkMode() {
-            isDarkMode = !isDarkMode;
-            document.body.classList.toggle("dark", isDarkMode);
-            document.getElementById("sidebar").classList.toggle("dark", isDarkMode);
-            document.querySelector("header").classList.toggle("dark", isDarkMode);
-        }
-
-        function switchHeader() {
-            document.querySelector('header').outerHTML = `
-                <header>
-                    <div>
-                        <a class="fas fa-print icon" title="Print" onclick="window.print()"></a>
-                        <a href="https://github.com" target="_blank"><i class="fab fa-github icon github" title="GitHub"></i></a>
+    <template id="home-template">
+        <div class="page fade-in">
+            <section class="hero">
+                <div>
+                    <h1 id="main-heading">Hi! I’m Saskia — a physics student at <em>MIT</em>.</h1>
+                    <p>I use neural networks and quantum Monte Carlo to work out what electrons do when they interact strongly. Before that, I built muon detectors and flew them into the stratosphere.</p>
+                    <p>This site collects my research, a few tools I've made, and learning materials I've written along the way.</p>
+                    <div class="chips">
+                        <span class="chip">Condensed matter theory</span>
+                        <span class="chip">Neural-network VMC</span>
+                        <span class="chip">Particle detectors</span>
+                        <span class="chip">AI safety</span>
                     </div>
-                </header>`;
-        }
+                </div>
+                <div class="photo">
+                    <img src="articles/images/nunnupilt.jpg" alt="Saskia Põldmaa">
+                    <div class="social">
+                        <a href="mailto:saskia.poldmaa@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+                        <a href="https://ee.linkedin.com/in/saskia-p%C3%B5ldmaa-2a3b72266" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://github.com/saskiapoldmaa" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="Files/Poldmaa_resume.pdf" target="_blank" title="Resume (PDF)"><i class="fas fa-file-alt"></i></a>
+                    </div>
+                </div>
+            </section>
 
-        document.querySelectorAll('#submenu1 li a').forEach(link => {
-            link.addEventListener('click', function (event) {
-                if (!this.href.includes("new.html")) {
-                    event.preventDefault();
-                }
+            <section class="section reveal" id="research">
+                <div class="section-head"><h2>Research</h2><span>Each paper comes with an interactive explainer, no physics background needed.</span></div>
+                <div class="papers">
+                    <article class="paper">
+                        <a href="papers/fermi-sets/" aria-label="Open explainer"><canvas class="thumb" data-kind="fermi" width="520" height="340"></canvas></a>
+                        <div>
+                            <span class="tag">2026 · Condensed matter · co-first author</span>
+                            <p class="plain">Teaching a neural network where electrons are, and checking that it got it right</p>
+                            <p class="formal">Scaling universal Fermi network toward ground states: A diffusion-Monte-Carlo assessment</p>
+                            <p class="authors">Y.-S. Li*, <b>S. Põldmaa*</b>, T. Ong, A. Abouelkomsan, T.-R. Chang, H. Lin, L. Fu · arXiv:2607.25872</p>
+                            <div class="btns">
+                                <a class="btn" href="papers/fermi-sets/"><i class="fas fa-play-circle"></i> Explore the explainer</a>
+                                <a class="btn ghost" href="https://arxiv.org/abs/2607.25872" target="_blank">arXiv</a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="paper">
+                        <a href="papers/muons/" aria-label="Open explainer"><canvas class="thumb" data-kind="muon" width="520" height="340"></canvas></a>
+                        <div>
+                            <span class="tag">2025 · Particle detectors · first author</span>
+                            <p class="plain">Why did our muon detector see bigger signals in the stratosphere?</p>
+                            <p class="formal">Intrinsic Energy Resolution of Plastic Scintillator Tiles: Muon Beamtest Results</p>
+                            <p class="authors"><b>S. Põldmaa</b> et al. · CERN Beamline for Schools · arXiv:2502.03485</p>
+                            <div class="btns">
+                                <a class="btn" href="papers/muons/"><i class="fas fa-play-circle"></i> Explore the explainer</a>
+                                <a class="btn ghost" href="https://arxiv.org/abs/2502.03485" target="_blank">arXiv</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <p style="color: var(--muted); font-size: 1.05rem; margin-top: 18px;">Now: mapping the phases of 2D electron gases with anisotropic mass, including an electronic stripe phase between the Fermi liquid and the Wigner crystal (Prof. Liang Fu's group).</p>
+            </section>
 
-                document.querySelectorAll('#submenu1 li a').forEach(el => el.classList.remove('clicked'));
-                this.classList.add('clicked');
-            });
-        });
-    </script>
+            <section class="section reveal" id="projects">
+                <div class="section-head"><h2>Projects</h2><span>Tools and writing</span></div>
+                <div class="tile" style="margin-bottom: 18px;">
+                    <h3><i class="fas fa-wave-square"></i>The Wigner Plotter</h3>
+                    <p>An interactive tool to visualise how any operator acts on the quantum harmonic oscillator's ground state. Below is a cat state; try your own at <a href="https://wigner.onrender.com/" target="_blank">wigner.onrender.com</a>.</p>
+                    <div class="frame" id="wignerFrame"><div class="placeholder">Loading the Wigner Plotter…</div></div>
+                </div>
+                <div class="grid2">
+                    <a class="tile" href="?show=trigger.md" data-article="trigger.md" style="color: inherit; text-decoration: none;">
+                        <h3><i class="fas fa-bolt"></i>Signals → Particles</h3>
+                        <p>The experimental side: detectors, triggers and data acquisition, from homemade muon detectors to CERN's beamlines.</p>
+                        <span class="more" style="color: var(--accent)">Start reading →</span>
+                    </a>
+                    <a class="tile" href="?show=tut1.md" data-article="tut1.md" style="color: inherit; text-decoration: none;">
+                        <h3><i class="fas fa-code"></i>Bytes → Physics</h3>
+                        <p>Data-analysis tutorials in ROOT, the software used everywhere from at-home experiments to the LHC.</p>
+                        <span class="more" style="color: var(--accent)">Start reading →</span>
+                    </a>
+                    <a class="tile" href="?show=challenge.md" data-article="challenge.md" style="color: inherit; text-decoration: none;">
+                        <h3><i class="fas fa-puzzle-piece"></i>Problem Collection</h3>
+                        <p>Some of my favourite physics olympiad problems, with solutions.</p>
+                        <span class="more" style="color: var(--accent)">Browse →</span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="section reveal" id="honours">
+                <div class="section-head"><h2>Honours</h2><span><a href="Files/Poldmaa_resume.pdf" target="_blank">Full resume (PDF) →</a></span></div>
+                <div class="honours">
+                    <div class="honour"><b>International Physics Olympiad</b><span>Silver 2025 · Bronze 2023, 2022</span></div>
+                    <div class="honour"><b>European Physics Olympiad</b><span>Gold 2025, 2023 · Silver 2024 · Bronze 2021</span></div>
+                    <div class="honour"><b>ISEF 2025</b><span>3rd Grand Award</span></div>
+                    <div class="honour"><b>Int. Astronomy &amp; Astrophysics Olympiad</b><span>Bronze 2023, 2022</span></div>
+                </div>
+            </section>
+
+            <footer>Saskia Põldmaa · last updated <span id="lastUpdated"></span></footer>
+        </div>
+    </template>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
     <script>
-        window.onload = function() {
-            const params = new URLSearchParams(window.location.search);
-            const show = params.get('show');
-        
-            if (show) {
-                if (show.endsWith('.md')) {
-                    loadArticle(show);
-                } else if (show.endsWith('.html')) {
-                    loadSimulation(show);
-                } else {
-                    console.error("Unsupported file type:", show);
-                }
-            }
-        };
-        
+        const container = document.getElementById('main-container');
+        const fmt = { year: 'numeric', month: 'long', day: 'numeric' };
+
+        /* ---------- navigation ---------- */
+        function toggleNav(force) {
+            const open = typeof force === 'boolean' ? force : !document.body.classList.contains('nav-open');
+            document.body.classList.toggle('nav-open', open);
+        }
+        document.getElementById('menu-toggle').addEventListener('click', () => toggleNav());
+
+        function toggleSubmenu(btn) { btn.parentElement.classList.toggle('open'); }
+
+        function closeNavOnMobile() { if (window.innerWidth <= 900) toggleNav(false); }
+
+        function setActive(article) {
+            document.querySelectorAll('#sidebar [data-article]').forEach(a => {
+                const on = a.dataset.article === article;
+                a.classList.toggle('active', on);
+                if (on) { const li = a.closest('.submenu'); if (li) li.parentElement.classList.add('open'); }
+            });
+        }
+
+        function showHome(anchor) {
+            container.innerHTML = document.getElementById('home-template').innerHTML;
+            document.getElementById('lastUpdated').textContent = new Date(document.lastModified).toLocaleDateString('en-US', fmt);
+            setActive(null);
+            initHome();
+            if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
+            else window.scrollTo(0, 0);
+        }
+
+        function goHome(e, anchor) {
+            if (e) e.preventDefault();
+            history.pushState({}, '', 'index.html' + (anchor ? '#' + anchor : ''));
+            showHome(anchor);
+            closeNavOnMobile();
+            return false;
+        }
+
+        // Intercept internal ?show= links so pages swap without a full reload.
+        document.addEventListener('click', e => {
+            const a = e.target.closest('a[href^="?show="]');
+            if (!a || e.metaKey || e.ctrlKey) return;
+            e.preventDefault();
+            const show = new URLSearchParams(a.getAttribute('href').slice(1)).get('show');
+            history.pushState({ show }, '', '?show=' + show);
+            route();
+            closeNavOnMobile();
+        });
+
+        window.addEventListener('popstate', route);
+
+        function route() {
+            const show = new URLSearchParams(location.search).get('show');
+            if (!show) return showHome(location.hash.slice(1) || null);
+            if (show.endsWith('.md')) loadArticle(show);
+            else if (show.endsWith('.html')) loadSimulation(show);
+        }
+
         async function loadArticle(article) {
+            article = article.replace(/^articles\//, '');
             try {
                 const response = await fetch(`articles/${article}`);
-                if (!response.ok) throw new Error("Article not found");
+                if (!response.ok) throw new Error('Article not found');
                 const text = await response.text();
-                const parsedContent = marked.parse(text);
-                const container = document.getElementById('main-container');
-        
-                // Inject article content
-                container.innerHTML = parsedContent;
-        
-                // Apply syntax highlighting
-                document.querySelectorAll('#main-container pre code').forEach((block) => {
-                    block.classList.add("language-python");
-                    hljs.highlightElement(block);
-                });
-        
-                // Ensure MathJax renders the new content
-                if (window.MathJax) {
-                    MathJax.typesetPromise();
-                }
+                container.innerHTML = `<div class="page article fade-in"><a class="back-home" href="index.html" onclick="return goHome(event)">← Home</a>${marked.parse(text)}</div>`;
+                container.querySelectorAll('pre code').forEach(block => { block.classList.add('language-python'); hljs.highlightElement(block); });
+                if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([container]);
+                setActive(article);
+                window.scrollTo(0, 0);
             } catch (error) {
-                console.error("Error loading article:", error);
+                container.innerHTML = `<div class="page article fade-in"><h2>Not found</h2><p>That page doesn't exist. <a href="index.html">Go home →</a></p></div>`;
             }
         }
-        
-        async function loadSimulation(simulation) {
-            try {
-                const container = document.getElementById('main-container');
-                container.innerHTML = `
-                    <div style="width: 100%; height: 800px;">
-                        <iframe src="${simulation}" style="width: 100%; height: 100%; border: none; border-radius: 8px;"></iframe>
-                    </div>
-                `;
-            } catch (error) {
-                console.error("Error loading simulation:", error);
-                const container = document.getElementById('main-container');
-                container.innerHTML = `
-                    <div style="padding: 20px; color: red;">
-                        <h2>Error loading simulation</h2>
-                        <p>${error.message}</p>
-                        <p>Please try again or check the console for more details.</p>
-                    </div>
-                `;
-            }
+
+        function loadSimulation(simulation) {
+            container.innerHTML = `<div class="page fade-in"><a class="back-home" href="index.html" onclick="return goHome(event)">← Home</a>
+                <div style="width:100%;height:800px"><iframe src="${simulation}" style="width:100%;height:100%;border:none;border-radius:10px"></iframe></div></div>`;
         }
-    </script>
 
-
-
-    <script>
-        // Function to toggle sidebar and adjust header margin
-        document.addEventListener("DOMContentLoaded", function () {
-            var sidebar = document.getElementById("sidebar");
-            var header = document.getElementById("header");
-
-            // Ensure sidebar is visible on initial load
-            sidebar.classList.add("active");
-            header.classList.add("active");
+        /* ---------- theme ---------- */
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const dark = document.body.classList.toggle('dark');
+            try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
         });
 
-        document.getElementById("menu-toggle").addEventListener("click", function () {
-            var sidebar = document.getElementById("sidebar");
-            var header = document.getElementById("header");
+        /* ---------- home page behaviour ---------- */
+        function initHome() {
+            // reveal sections on scroll
+            const els = container.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .08 });
+                els.forEach(el => io.observe(el));
+            } else els.forEach(el => el.classList.add('in'));
 
-            // Toggle sidebar visibility
-            sidebar.classList.toggle("active");
+            // load the Wigner Plotter only when it scrolls near view
+            const frame = document.getElementById('wignerFrame');
+            const loadFrame = () => { frame.innerHTML = '<iframe src="https://wigner.onrender.com/" title="The Wigner Plotter" loading="lazy"></iframe>'; };
+            if ('IntersectionObserver' in window) {
+                const fio = new IntersectionObserver(es => { if (es[0].isIntersecting) { fio.disconnect(); loadFrame(); } }, { rootMargin: '300px' });
+                fio.observe(frame);
+            } else loadFrame();
 
-            // Adjust header margin based on sidebar state
-            header.classList.toggle("active");
-        });
-
-        // Function to toggle submenus
-        function toggleSubmenu(submenuId) {
-            var submenu = document.getElementById(submenuId);
-            if (submenu.style.display === 'block') {
-                submenu.style.display = 'none';
-            } else {
-                submenu.style.display = 'block';
-            }
-            // Also toggle active class for styling if needed
-            submenu.classList.toggle("active");
-            
-            // Prevent the click from propagating to parent elements
-            event.stopPropagation();
+            container.querySelectorAll('canvas.thumb').forEach(startThumb);
         }
-    </script>
 
-
-    <script>
-        // Initialize search functionality when DOM is loaded
-        document.addEventListener('DOMContentLoaded', function() {
-            const searchIcon = document.getElementById('searchIcon');
-            const searchWrapper = document.getElementById('searchWrapper');
-            const searchBox = document.getElementById('searchBox');
-            
-            // Toggle search box with animation
-            searchIcon.addEventListener('click', function(e) {
-                e.stopPropagation();
-                
-                if (searchWrapper.classList.contains('show')) {
-                    searchWrapper.classList.remove('show');
-                    setTimeout(() => {
-                        searchWrapper.style.display = 'none';
-                    }, 300);
+        // Small animated previews on the research cards.
+        function startThumb(cv) {
+            const g = cv.getContext('2d'), W = cv.width, H = cv.height, kind = cv.dataset.kind;
+            const css = () => getComputedStyle(document.body);
+            let img = null, muons = [], flash = 0;
+            if (kind === 'fermi') {
+                img = g.createImageData(W, H);
+            }
+            function frame(t) {
+                if (!document.body.contains(cv)) return;
+                const s = css(), accent = s.getPropertyValue('--accent').trim(), bg = s.getPropertyValue('--bg').trim(), muted = s.getPropertyValue('--muted').trim();
+                if (kind === 'fermi') {
+                    // antisymmetric two-particle wavefunction, slowly "breathing"
+                    const ph = t / 2400, step = 4;
+                    const dark = document.body.classList.contains('dark');
+                    for (let j = 0; j < H; j += step) for (let i = 0; i < W; i += step) {
+                        const a = i / W, b = 1 - j / H;
+                        const v = (Math.sin(Math.PI * a) * Math.sin(2 * Math.PI * b) - Math.sin(2 * Math.PI * a) * Math.sin(Math.PI * b)) / 1.54
+                            + 0.25 * Math.sin(ph) * (Math.sin(Math.PI * a) * Math.sin(3 * Math.PI * b) - Math.sin(3 * Math.PI * a) * Math.sin(Math.PI * b));
+                        const k = Math.max(-1, Math.min(1, v)), m = Math.abs(k);
+                        const base = dark ? 24 : 255;
+                        const col = k > 0 ? [base + m * (80 - base), base + m * (100 - base), base + m * (235 - base)] : [base + m * (230 - base), base + m * (80 - base), base + m * (90 - base)];
+                        for (let dj = 0; dj < step; dj++) for (let di = 0; di < step; di++) {
+                            const p = ((j + dj) * W + i + di) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
+                        }
+                    }
+                    g.putImageData(img, 0, 0);
+                    g.strokeStyle = 'rgba(0,0,0,.35)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, H); g.lineTo(W, 0); g.stroke(); g.setLineDash([]);
                 } else {
-                    searchWrapper.style.display = 'block';
-                    // Trigger reflow
-                    void searchWrapper.offsetWidth;
-                    searchWrapper.classList.add('show');
-                    searchBox.focus();
+                    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+                    if (Math.random() < .08) muons.push({ x: W * (.15 + Math.random() * .7), y: -10, vx: (Math.random() - .5) * 1.5, vy: 6 + Math.random() * 2 });
+                    const tx = W / 2 - 120, ty = H - 110, tw = 240, th = 48;
+                    g.fillStyle = flash > 0 ? `rgba(110,135,255,${.25 + flash / 18})` : 'rgba(110,135,255,.18)';
+                    g.fillRect(tx, ty, tw, th); g.strokeStyle = accent; g.lineWidth = 2; g.strokeRect(tx, ty, tw, th);
+                    muons.forEach(m => { const py = m.y; m.x += m.vx; m.y += m.vy; if (py < ty && m.y >= ty && m.x > tx && m.x < tx + tw) flash = 10;
+                        g.strokeStyle = '#e8743b'; g.lineWidth = 3; g.beginPath(); g.moveTo(m.x - m.vx * 5, m.y - m.vy * 5); g.lineTo(m.x, m.y); g.stroke(); });
+                    muons = muons.filter(m => m.y < H + 30); if (flash > 0) flash--;
+                    g.lineWidth = 1; g.fillStyle = muted; g.font = '18px Crimson Text, serif'; g.fillText('μ⁻ from the sky', 14, 26);
                 }
-            });
-            
-            // Close search when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!searchWrapper.contains(e.target) && e.target !== searchIcon) {
-                    searchWrapper.classList.remove('show');
-                    setTimeout(() => {
-                        searchWrapper.style.display = 'none';
-                    }, 300);
-                }
-            });
-            
-            // Handle search input
-            searchBox.addEventListener('input', function() {
-                searchArticles(this.value);
-            });
-            
-            // Close on escape key
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && searchWrapper.classList.contains('show')) {
-                    searchWrapper.classList.remove('show');
-                    setTimeout(() => {
-                        searchWrapper.style.display = 'none';
-                    }, 300);
-                }
-            });
-        });
-
-        // Cache for article content
-        const articleCache = new Map();
-        
-        // Fetch article content
-        async function fetchArticleContent(article) {
-            if (articleCache.has(article.path)) {
-                return articleCache.get(article.path);
+                requestAnimationFrame(frame);
             }
-            
-            try {
-                const response = await fetch(article.path);
-                if (!response.ok) {
-                    console.error(`Failed to fetch ${article.path}: ${response.status} ${response.statusText}`);
-                    return '';
-                }
-                const content = await response.text();
-                // Clean the content for better search results
-                const cleanContent = content
-                    .replace(/^#.*$/gm, '')  // Remove headers
-                    .replace(/```[\s\S]*?```/g, '')  // Remove code blocks
-                    .replace(/`[^`]+`/g, '')  // Remove inline code
-                    .replace(/!\[.*?\]\(.*?\)/g, '')  // Remove images
-                    .replace(/\[(.*?)\]\(.*?\)/g, '$1')  // Remove markdown links but keep link text
-                    .replace(/[\n\r]+/g, ' ')  // Normalize whitespace
-                    .replace(/\s+/g, ' ')  // Replace multiple spaces with single space
-                    .trim();
-                
-                articleCache.set(article.path, cleanContent);
-                return cleanContent;
-            } catch (error) {
-                console.error(`Error loading article ${article.path}:`, error);
-                return '';
-            }
+            requestAnimationFrame(frame);
         }
 
-        // Get a snippet of text around the first match
+        /* ---------- search ---------- */
+        const articles = [
+            { title: 'Trigger', path: 'trigger.md' },
+            { title: 'Charge Measurements', path: 'qdc.md' },
+            { title: 'Delay Wire Chambers', path: 'dwc.md' },
+            { title: 'Recording Data', path: 'nim.md' },
+            { title: 'Data Processing', path: 'daq.md' },
+            { title: 'Statistical Noise', path: 'randomcoinc.md' },
+            { title: 'ROOT Setup and First Example', path: 'tut1.md' },
+            { title: 'Getting to work with REAL data!', path: 'tut11.md' },
+            { title: 'Working With Raw Data', path: 'tut2.md' },
+            { title: 'The intricacies of charge measurements', path: 'tut3.md' },
+            { title: "Where's the particle?", path: 'tut4.md' },
+            { title: 'Identify Particles in the Beam', path: 'identification.md' },
+            { title: 'How Does the Beam Even Look like?', path: 'beamprofile.md' },
+            { title: 'Deriving spectra – how are Landau distributions generated?', path: 'landau.md' },
+            { title: 'Problem Collection', path: 'challenge.md' },
+            { title: 'Beamtest Results', path: 'article.md' }
+        ];
+        const pages = [
+            { title: 'Explainer: neural networks for electrons (Fermi Sets paper)', url: 'papers/fermi-sets/', text: 'neural network electrons wavefunction variational monte carlo diffusion monte carlo quantum dot fermi sets' },
+            { title: 'Explainer: muons in the stratosphere (beamtest paper)', url: 'papers/muons/', text: 'muon balloon cern beamline scintillator sipm cherenkov landau temperature' }
+        ];
+        const articleCache = new Map();
+        const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+        async function fetchArticleContent(article) {
+            if (articleCache.has(article.path)) return articleCache.get(article.path);
+            try {
+                const r = await fetch('articles/' + article.path);
+                if (!r.ok) return '';
+                const clean = (await r.text())
+                    .replace(/^#.*$/gm, '').replace(/```[\s\S]*?```/g, '').replace(/`[^`]+`/g, '')
+                    .replace(/!\[.*?\]\(.*?\)/g, '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/<[^>]+>/g, ' ')
+                    .replace(/\s+/g, ' ').trim();
+                articleCache.set(article.path, clean);
+                return clean;
+            } catch (e) { return ''; }
+        }
+
         function getSnippet(text, query, maxLength = 150) {
-            if (!text) return '';
-            
-            const index = text.toLowerCase().indexOf(query.toLowerCase());
-            if (index === -1) return '';
-            
-            const start = Math.max(0, index - 50);
-            const end = Math.min(text.length, index + maxLength);
-            let snippet = text.substring(start, end);
-            
-            if (start > 0) snippet = '...' + snippet;
-            if (end < text.length) snippet = snippet + '...';
-            
-            // Highlight the query in the snippet
-            const regex = new RegExp(`(${query})`, 'gi');
-            return snippet.replace(regex, '<mark>$1</mark>');
+            const i = text.toLowerCase().indexOf(query.toLowerCase());
+            if (i === -1) return '';
+            const start = Math.max(0, i - 50), end = Math.min(text.length, i + maxLength);
+            let s = (start > 0 ? '…' : '') + text.substring(start, end) + (end < text.length ? '…' : '');
+            return s.replace(new RegExp(`(${esc(query)})`, 'gi'), '<mark>$1</mark>');
         }
 
         async function searchArticles(query) {
-            const resultsContainer = document.getElementById('searchResults');
-            
-            if (!query) {
-                resultsContainer.innerHTML = '';
-                return;
+            const out = document.getElementById('searchResults');
+            if (!query) { out.innerHTML = ''; return; }
+            const q = query.toLowerCase(), results = [];
+            pages.forEach(p => { if (p.title.toLowerCase().includes(q) || p.text.includes(q)) results.push({ title: p.title, url: p.url, snippet: '' }); });
+            for (const a of articles) {
+                const content = await fetchArticleContent(a);
+                if (a.title.toLowerCase().includes(q) || content.toLowerCase().includes(q)) results.push({ title: a.title, path: a.path, snippet: getSnippet(content, query) });
             }
-
-            const results = [];
-            
-            // Search through all articles
-            for (const article of articles) {
-                const content = await fetchArticleContent(article);
-                const titleMatch = article.title.toLowerCase().includes(query.toLowerCase());
-                const contentMatch = content.toLowerCase().includes(query.toLowerCase());
-                
-                if (titleMatch || contentMatch) {
-                    results.push({
-                        ...article,
-                        content: content,
-                        isTitleMatch: titleMatch,
-                        contentSnippet: getSnippet(content, query)
-                    });
-                }
-            }
-
-            resultsContainer.innerHTML = '';
-
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="search-result">No results found</div>';
-                return;
-            }
-
-            results.forEach(article => {
-                const result = document.createElement('div');
-                result.className = 'search-result';
-                
-                // Highlight title matches
-                let titleHTML = article.title;
-                if (article.isTitleMatch) {
-                    const regex = new RegExp(`(${query})`, 'gi');
-                    titleHTML = article.title.replace(regex, '<mark>$1</mark>');
-                }
-                
-                result.innerHTML = `
-                    <div class="search-result-title">${titleHTML}</div>
-                    ${article.contentSnippet ? `<div class="search-result-snippet">${article.contentSnippet}</div>` : ''}
-                `;
-                
-                result.onclick = function() {
-                    loadArticle(article.path);
-                    document.getElementById('searchWrapper').style.display = 'none';
+            out.innerHTML = results.length ? '' : '<div class="search-result">No results found</div>';
+            results.forEach(r => {
+                const d = document.createElement('div');
+                d.className = 'search-result';
+                d.innerHTML = `<div class="search-result-title">${r.title.replace(new RegExp(`(${esc(query)})`, 'gi'), '<mark>$1</mark>')}</div>${r.snippet ? `<div class="search-result-snippet">${r.snippet}</div>` : ''}`;
+                d.onclick = () => {
+                    hideSearch();
+                    if (r.url) { location.href = r.url; return; }
+                    history.pushState({}, '', '?show=' + r.path); route();
                 };
-                resultsContainer.appendChild(result);
+                out.appendChild(d);
             });
         }
 
-        const articles = [
-            { title: 'Trigger', path: 'articles/trigger.md' },
-            //{ title: 'Jets', path: 'articles/jets.md' }, //
-            //{ title: 'Feynman Diagrams', path: 'articles/feynman.md' }, //
-            { title: 'Charge Measurements', path: 'articles/qdc.md' },
-            { title: 'Delay Wire Chambers', path: 'articles/dwc.md' },
-            { title: 'Recording Data', path: 'articles/nim.md' },
-            { title: 'Data Processing', path: 'articles/daq.md' },
-            { title: 'Statistical Noise', path: 'articles/randomcoinc.md' },
-            { title: 'Monte Carlo Simulations', path: 'articles/montecarlo.md' },
-            { title: 'ROOT Setup and First Example', path: 'articles/tut1.md' },
-            { title: 'Working With Raw Data', path: 'articles/tut2.md' },
-            { title: 'The intricacies of charge measurements', path: 'articles/tut3.md' },
-            { title: "Where's the particle?", path: 'articles/tut4.md' },
-            { title: 'Identify Particles in the Beam', path: 'articles/identification.md' },
-            { title: 'How Does the Beam Even Look like?', path: 'articles/beamprofile.md' },
-            { title: 'Deriving spectra – how are Landau distributions generated?', path: 'articles/landau.md' },
-            { title: 'Getting to work with REAL data! ', path: 'articles/tut11.md' }
-        ];
-
-        // Debounce search to avoid too many requests
+        const searchWrapper = document.getElementById('searchWrapper'), searchBox = document.getElementById('searchBox');
+        function hideSearch() { searchWrapper.classList.remove('show'); }
+        document.getElementById('searchIcon').addEventListener('click', e => {
+            e.stopPropagation();
+            searchWrapper.classList.toggle('show');
+            if (searchWrapper.classList.contains('show')) searchBox.focus();
+        });
+        document.addEventListener('click', e => { if (!searchWrapper.contains(e.target)) hideSearch(); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') hideSearch();
+            if (e.key === '/' && document.activeElement !== searchBox) { e.preventDefault(); searchWrapper.classList.add('show'); searchBox.focus(); }
+        });
         let searchTimeout;
-        document.getElementById('searchBox').addEventListener('input', function() {
-            clearTimeout(searchTimeout);
-            const query = this.value.trim();
-            searchTimeout = setTimeout(() => searchArticles(query), 300);
-        });
-        
-        // Pre-fetch article contents when search is focused
-        document.getElementById('searchBox').addEventListener('focus', async () => {
-            // Start loading a few articles in the background
-            const popularArticles = articles.slice(0, 5);
-            await Promise.all(popularArticles.map(article => fetchArticleContent(article)));
-        });
+        searchBox.addEventListener('input', function () { clearTimeout(searchTimeout); const q = this.value.trim(); searchTimeout = setTimeout(() => searchArticles(q), 250); });
+
+        route();
     </script>
-
-    <script>
-        function highlightText() {
-            let input = document.getElementById("searchBox").value.trim();
-            let container = document.getElementById("main-container");
-
-            function removeHighlight(node) {
-                if (node.nodeType === 3) { // Text node
-                    node.parentNode.innerHTML = node.parentNode.innerHTML.replace(/<mark>(.*?)<\/mark>/gi, "$1");
-                } else {
-                    node.childNodes.forEach(removeHighlight);
-                }
-            }
-
-            function applyHighlight(node) {
-                if (node.nodeType === 3) { // Text node
-                    let text = node.nodeValue;
-                    let regex = new RegExp(`(${input})`, "gi");
-                    if (input !== "" && text.match(regex)) {
-                        let highlighted = text.replace(regex, "<mark>$1</mark>");
-                        let span = document.createElement("span");
-                        span.innerHTML = highlighted;
-                        node.replaceWith(span);
-                    }
-                } else {
-                    node.childNodes.forEach(applyHighlight);
-                }
-            }
-
-            removeHighlight(container);
-            if (input !== "") applyHighlight(container);
-        }
-
-        function clearHighlight() {
-            document.getElementById("searchBox").value = "";
-            highlightText(); // Removes highlights by resetting text
-        }
-
-    </script>
-    <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll('pre code').forEach((block) => {
-            hljs.highlightElement(block);
-        });
-    });
-    </script>
-    <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll('pre code').forEach((block) => {
-            block.classList.add("language-python");  // Auto-fix missing classes
-            hljs.highlightElement(block);
-        });
-    });
-    </script>
-
-
 </body>
 
 </html>

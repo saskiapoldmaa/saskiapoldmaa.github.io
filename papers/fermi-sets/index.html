@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finding where electrons really are — explained</title>
+<meta name="description" content="An interactive, plain-language explainer of 'Scaling universal Fermi network toward ground states: A diffusion-Monte-Carlo assessment' (arXiv:2607.25872).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../explainer.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../index.html#research">← Saskia Põldmaa</a>
+  <button class="theme" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="progress" id="progress"></div>
+
+<main>
+
+<section class="hero reveal">
+  <p class="kicker">Research explained · 6 minute read</p>
+  <h1>Teaching a neural network where electrons are — and checking that it got it right</h1>
+  <p class="lede">Electrons decide almost everything about a material: whether it conducts, shines, or turns into a magnet. Predicting what they do means solving one equation that is famously too hard to solve exactly. In this paper we let a neural network guess the answer, then used a second, completely different method to check how close the guess is to the truth.</p>
+  <div class="paperbox">
+    <div class="paper-title">Scaling universal Fermi network toward ground states: A diffusion-Monte-Carlo assessment</div>
+    <div class="paper-authors">Y.-S. Li*, <b>S. Põldmaa*</b>, T. Ong, A. Abouelkomsan, T.-R. Chang, H. Lin, L. Fu &nbsp;·&nbsp; *equal contribution</div>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2607.25872" target="_blank" rel="noopener">Read on arXiv →</a></div>
+  </div>
+  <div class="tldr"><b>In one sentence:</b> as we made the network bigger, an independent check could find less and less to improve, until almost nothing was left: a strong sign that the network had found the true answer.</div>
+</section>
+
+<!-- 1 -->
+<section class="reveal">
+  <p class="step">1</p>
+  <h2>Why electrons are so hard</h2>
+  <p>Quantum mechanics describes a group of electrons with a single object called the <em>wavefunction</em>. It assigns a number to every possible arrangement of all the electrons at once. Nobody can watch it directly, but from it you can predict anything you could measure.</p>
+  <p>The trouble is its size. If each electron can sit at any of 100 × 100 spots on a flat surface, the wavefunction needs one number for <em>every combination</em> of spots. Drag the slider to see how fast that grows.</p>
+
+  <div class="widget">
+    <label class="row">Number of electrons: <b id="nOut">4</b></label>
+    <input type="range" id="nSlider" min="1" max="20" value="4">
+    <div class="bignum">10<sup id="expOut">16</sup> <span>numbers to store</span></div>
+    <div class="scale" id="scale"></div>
+    <p class="caption" id="scaleNote"></p>
+  </div>
+  <p>Writing it all down is hopeless, even for a handful of electrons. So physicists look for a clever <em>formula</em> that can produce the wavefunction's value for any arrangement without storing the whole table. Our formula is a neural network.</p>
+</section>
+
+<!-- 2 -->
+<section class="reveal">
+  <p class="step">2</p>
+  <h2>The rule every electron wavefunction must obey</h2>
+  <p>Electrons have a strange rule built in: <b>swap any two of them and the wavefunction flips its sign</b>, from + to −. It's the reason two electrons can never be in exactly the same place in the same state (the Pauli principle), and in a real sense it's why chemistry and solid matter exist.</p>
+  <p>Below are two electrons in a narrow box. The square shows the wavefunction for every pair of positions: blue is positive, red is negative. Drag the white dot to move the electrons, then press <b>Swap</b>.</p>
+  <div class="widget two-col">
+    <div>
+      <canvas id="swapMap" width="320" height="320" class="map" aria-label="Wavefunction map"></canvas>
+      <div class="axis-note">horizontal: electron A's position · vertical: electron B's</div>
+    </div>
+    <div class="swap-side">
+      <canvas id="swapBox" width="300" height="70" aria-label="Electrons in a box"></canvas>
+      <div class="readout">Wavefunction here: <b id="psiOut">+0.00</b></div>
+      <button class="btn" id="swapBtn">Swap A and B ⇄</button>
+      <p class="caption">Swapping reflects the dot across the diagonal. The number stays the same size but the sign flips. Along the diagonal, where A and B sit at the same spot, the wavefunction is exactly zero.</p>
+    </div>
+  </div>
+  <p>Any guess at the answer has to obey this rule exactly. Building that into a neural network, without limiting what else it can learn, is the hard part. The architecture we use, <em>Fermi Sets</em>, does both: it obeys the rule automatically and is <em>universal</em>, meaning it has been proven able to represent any wavefunction of this kind if it's made big enough.</p>
+</section>
+
+<!-- 3 -->
+<section class="reveal">
+  <p class="step">3</p>
+  <h2>Guessing, and why lower is better</h2>
+  <p>So how does a network learn? Through a basic fact of quantum mechanics called the <b>variational principle</b>: compute the energy of any guess, and it can never come out lower than the true ground-state energy. The lowest energy belongs to the true answer, and every wrong guess sits above it.</p>
+  <p>That turns physics into an optimisation problem: make the energy as low as possible. Try it on a particle on a spring with a guess that has one adjustable knob, its width.</p>
+  <div class="widget">
+    <label class="row">Width of your guess: <b id="aOut">2.00</b></label>
+    <input type="range" id="aSlider" min="-1.4" max="1.4" step="0.01" value="0.69">
+    <div class="two-col tight">
+      <canvas id="varWave" width="360" height="200" aria-label="Guess versus true wavefunction"></canvas>
+      <canvas id="varCurve" width="360" height="200" aria-label="Energy of each guess"></canvas>
+    </div>
+    <div class="readout">Energy of your guess: <b id="eOut">0.625</b> &nbsp;·&nbsp; true answer: <b>0.500</b> <span id="eNote" class="muted"></span></div>
+  </div>
+  <p>Our network does exactly this, but with tens of thousands of knobs instead of one, tuned automatically on a GPU. That's <em>variational Monte Carlo</em>: "Monte Carlo" because the energy is estimated by sampling random electron arrangements instead of visiting all 10<sup>16</sup> of them.</p>
+</section>
+
+<!-- 4 -->
+<section class="reveal">
+  <p class="step">4</p>
+  <h2>The real question: how do you know you're done?</h2>
+  <p>This is the problem the paper is really about. For real materials there's no answer key. A network can reach some low energy, but is it the <em>lowest</em>? Or would a bigger network, or more training, find something lower?</p>
+  <p>Our idea was to ask for a second opinion from a completely different method, <b>diffusion Monte Carlo</b> (DMC). DMC sends out thousands of random "walkers" that wander through possible arrangements. Walkers that land somewhere low in energy make copies of themselves, and walkers in high-energy places die off. Over time the crowd settles into the true ground state. Watch it happen on the same spring as before, starting from a deliberately bad guess:</p>
+  <div class="widget">
+    <canvas id="dmcCanvas" width="720" height="260" aria-label="Diffusion Monte Carlo walkers"></canvas>
+    <div class="controls">
+      <button class="btn" id="dmcRun">▶ Run</button>
+      <button class="btn ghost" id="dmcReset">Reset</button>
+      <span class="readout">Walkers: <b id="dmcN">0</b> · step <b id="dmcT">0</b> · energy estimate <b id="dmcE">–</b> <span class="muted">(true: 0.500)</span></span>
+    </div>
+    <p class="caption">Dots are walkers, the bars are a histogram of where they are, and the dashed line is the exact answer. Green flashes are walkers cloning, red flashes are walkers dying.</p>
+  </div>
+  <p>For electrons there's a catch. DMC can't work out the sign pattern from step 2 on its own, so we hand it the one the network learned (this is called <em>fixed-phase</em> DMC). DMC then improves everything else. So the amount DMC can still lower the energy measures how much the network left unfinished. <b>If DMC can't improve on the network at all, the network must already be right.</b></p>
+</section>
+
+<!-- 5 -->
+<section class="reveal">
+  <p class="step">5</p>
+  <h2>What we found</h2>
+  <p>We trained networks of increasing size on four electrons trapped in a tiny semiconductor "quantum dot" in a strong 8-tesla magnetic field, then let DMC try to improve each one. Click a network size:</p>
+  <div class="widget">
+    <div class="seg" id="sizeSeg"></div>
+    <canvas id="resChart" width="720" height="300" aria-label="VMC and DMC energies versus network size"></canvas>
+    <div class="stats">
+      <div><span class="muted">network energy</span><b id="rV">–</b></div>
+      <div><span class="muted">after DMC's check</span><b id="rD">–</b></div>
+      <div><span class="muted">room left to improve</span><b id="rG" class="accent">–</b></div>
+    </div>
+    <p class="caption">Real numbers from Table 1 of the paper (B = 8 T). Energies are in micro-Hartrees (μH*) above 5.1387 H*, where H* is the natural energy unit of the material. Error bars are DMC's statistical uncertainty.</p>
+  </div>
+  <p>Two things happen together as the network grows. Its own energy keeps falling, so it gets better. And DMC's improvement shrinks, from 561 μH* to just 25 μH*, about <b>22 times smaller</b>. At the largest size it's close to DMC's own statistical noise. In a 4-tesla field the same thing happened (405 → 24 μH*). Even at its worst, the network was within 0.02% of DMC.</p>
+  <p>This is the paper's central result: <b>making the network bigger brings it measurably closer to the exact answer</b>, and you can watch it happen without knowing the answer in advance.</p>
+</section>
+
+<!-- 6 -->
+<section class="reveal">
+  <p class="step">6</p>
+  <h2>Where we tested it</h2>
+  <div class="cards">
+    <div class="card">
+      <canvas id="dotCanvas" width="300" height="200" aria-label="Electrons in a quantum dot (illustration)"></canvas>
+      <h3>A quantum dot in a magnetic field</h3>
+      <p>Four electrons in a tiny disk of gallium arsenide. In a strong field they form an exotic collective state, a "composite-fermion" state, where each electron effectively binds to magnetic flux. Simpler standard guesses can't describe it, but the network found it, and matched or beat a leading exact-calculation benchmark.</p>
+      <p class="muted small">Animation is an illustration, not simulation output.</p>
+    </div>
+    <div class="card">
+      <canvas id="gasCanvas" width="300" height="200" aria-label="Dilute electron gas (illustration)"></canvas>
+      <h3>A very dilute electron gas</h3>
+      <p>Sixteen electrons spread so thinly that their mutual repulsion dominates over everything else, close to the point where they freeze into a crystal of electrons. Here, too, DMC's improvement shrank to about 2 parts in 10,000 of the total energy.</p>
+      <p class="muted small">Animation is an illustration, not simulation output.</p>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>Why it matters</h2>
+  <p>Neural networks are becoming some of the most accurate tools for electrons, but accuracy is only useful if you can trust it. This work gives a practical test: grow the network, ask DMC for a second opinion, and watch the gap close. For us that's what lets these networks go from promising to reliable on problems where no answer key exists, like the strange electron phases I'm studying now.</p>
+  <div class="paperbox end">
+    <div class="paper-title">Want the details?</div>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2607.25872" target="_blank" rel="noopener">Read the full paper on arXiv →</a> &nbsp; <a href="../../index.html#research">← Back to research</a></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">Saskia Põldmaa · explainer written for non-specialists; the paper is the authoritative source.</footer>
+
+<script src="../explainer-common.js"></script>
+<script>
+/* ---------- 1. size of the problem ---------- */
+(function(){
+  const s=$('#nSlider'), nOut=$('#nOut'), exp=$('#expOut'), scale=$('#scale'), note=$('#scaleNote');
+  const marks=[[11,'a laptop\'s memory'],[19,'grains of sand on Earth'],[50,'atoms in Earth'],[80,'atoms in the universe']];
+  const MAX=90;
+  scale.innerHTML='<div class="bar"><div class="fill" id="fill"></div></div>'+marks.map(([e,l])=>`<div class="mark" style="left:${e/MAX*100}%"><span>10<sup>${e}</sup><br>${l}</span></div>`).join('');
+  function upd(){
+    const n=+s.value, e=4*n; nOut.textContent=n; exp.textContent=e;
+    $('#fill').style.width=Math.min(100,e/MAX*100)+'%';
+    let t;
+    if(e<=11) t='This still fits in a laptop.';
+    else if(e<19) t='Already more than any computer on Earth can hold.';
+    else if(e<80) t='More numbers than grains of sand on Earth.';
+    else t='More numbers than atoms in the observable universe.';
+    if(n===4) t+=' (4 electrons is our quantum dot.)';
+    if(n===16) t+=' (16 electrons is our electron gas.)';
+    note.textContent=t;
+  }
+  s.addEventListener('input',upd); upd();
+})();
+
+/* ---------- 2. antisymmetry swap ---------- */
+(function(){
+  const cv=$('#swapMap'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+  const box=$('#swapBox'), bctx=box.getContext('2d');
+  const f1=x=>Math.sin(Math.PI*x), f2=x=>Math.sin(2*Math.PI*x);
+  const psi=(a,b)=>f1(a)*f2(b)-f2(a)*f1(b);
+  const PMAX=1.540;
+  let p={a:0.25,b:0.7}, anim=null;
+  const img=ctx.createImageData(W,H);
+  function drawBase(){
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+      const v=psi(i/(W-1),1-j/(H-1))/PMAX, k=(j*W+i)*4, t=Math.min(1,Math.abs(v));
+      const [r,g,b]= v>0? [255-t*(255-70),255-t*(255-90),255-t*(255-230)] : [255-t*(255-225),255-t*(255-75),255-t*(255-80)];
+      img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255;
+    }
+  }
+  drawBase();
+  function draw(){
+    ctx.putImageData(img,0,0);
+    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.font='13px Crimson Text, serif';
+    ctx.save();ctx.translate(W*0.62,H*0.42);ctx.rotate(-Math.PI/4);ctx.fillText('A and B at the same spot: ψ = 0',-70,-6);ctx.restore();
+    const x=p.a*(W-1), y=(1-p.b)*(H-1);
+    ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#222';ctx.stroke();
+    // box
+    const bw=box.width, bh=box.height, css=getComputedStyle(document.body);
+    bctx.clearRect(0,0,bw,bh);
+    bctx.strokeStyle=css.getPropertyValue('--text');bctx.lineWidth=2;bctx.strokeRect(10,18,bw-20,34);
+    [['A',p.a,'#4657e6'],['B',p.b,'#e0505a']].forEach(([l,v,c])=>{
+      const X=10+v*(bw-20);bctx.beginPath();bctx.arc(X,35,11,0,7);bctx.fillStyle=c;bctx.fill();
+      bctx.fillStyle='#fff';bctx.font='bold 13px sans-serif';bctx.textAlign='center';bctx.fillText(l,X,40);
+    });
+    const v=psi(p.a,p.b)/PMAX;
+    $('#psiOut').textContent=(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+    $('#psiOut').style.color= Math.abs(v)<0.02? '' : (v>0?'#4657e6':'#e0505a');
+  }
+  function setFrom(e){
+    const r=cv.getBoundingClientRect(), t=e.touches?e.touches[0]:e;
+    p.a=clamp((t.clientX-r.left)/r.width,0.01,0.99); p.b=clamp(1-(t.clientY-r.top)/r.height,0.01,0.99); draw();
+  }
+  let drag=false;
+  cv.addEventListener('pointerdown',e=>{drag=true;cancelAnimationFrame(anim);setFrom(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(drag)setFrom(e)});
+  cv.addEventListener('pointerup',()=>drag=false);
+  $('#swapBtn').addEventListener('click',()=>{
+    const a0=p.a,b0=p.b,t0=performance.now();
+    cancelAnimationFrame(anim);
+    (function step(t){const u=Math.min(1,(t-t0)/600), s=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      p.a=a0+(b0-a0)*s; p.b=b0+(a0-b0)*s; draw(); if(u<1) anim=requestAnimationFrame(step);})(t0);
+  });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- 3. variational principle ---------- */
+(function(){
+  const s=$('#aSlider'), wave=$('#varWave'), curve=$('#varCurve');
+  const E=a=>(a+1/a)/4; // a = inverse width^2 in natural units
+  function upd(){
+    const w=Math.exp(+s.value); // width multiplier
+    const a=1/(w*w)*1; // guess exp(-a x^2/2)
+    $('#aOut').textContent=w.toFixed(2)+'×';
+    const e=E(a); $('#eOut').textContent=e.toFixed(3);
+    $('#eNote').textContent= e-0.5<0.002? '— that\'s the true answer!' : '';
+    const c=colors();
+    // wave plot
+    let g=wave.getContext('2d'),W=wave.width,H=wave.height; g.clearRect(0,0,W,H);
+    const X=x=>W/2+x*W/10, Y=v=>H-24-v*(H-50);
+    g.strokeStyle=c.grid;g.beginPath();g.moveTo(0,H-24);g.lineTo(W,H-24);g.stroke();
+    // potential
+    g.strokeStyle=c.muted;g.setLineDash([3,4]);g.beginPath();for(let x=-5;x<=5;x+=.05){const v=x*x/2/6; x===-5?g.moveTo(X(x),Y(v)):g.lineTo(X(x),Y(v));}g.stroke();g.setLineDash([]);
+    const plot=(fn,col,fill)=>{g.beginPath();for(let x=-5;x<=5;x+=.02){x<=-5?g.moveTo(X(x),Y(fn(x))):g.lineTo(X(x),Y(fn(x)));}
+      if(fill){g.lineTo(X(5),Y(0));g.lineTo(X(-5),Y(0));g.fillStyle=fill;g.fill();}else{g.strokeStyle=col;g.lineWidth=2.5;g.stroke();g.lineWidth=1;}};
+    plot(x=>Math.exp(-x*x)*1,null,c.accentSoft);
+    plot(x=>Math.sqrt(a)*Math.exp(-a*x*x),c.accent2);
+    g.font='14px Crimson Text, serif';g.fillStyle=c.text;g.fillText('where the particle is likely to be',8,16);
+    g.fillStyle=c.accent;g.fillText('■ true answer',8,34);g.fillStyle=c.accent2;g.fillText('— your guess',100,34);
+    // energy curve
+    g=curve.getContext('2d');W=curve.width;H=curve.height;g.clearRect(0,0,W,H);
+    const ws=[];for(let lw=-1.4;lw<=1.4;lw+=.01)ws.push(lw);
+    const XX=lw=>30+(lw+1.4)/2.8*(W-45), YY=e=>H-28-(e-0.45)/(1.3-0.45)*(H-50);
+    g.strokeStyle=c.grid;g.beginPath();g.moveTo(30,YY(0.5));g.lineTo(W-10,YY(0.5));g.stroke();
+    g.fillStyle=c.muted;g.font='13px Crimson Text, serif';g.fillText('true energy 0.5 — no guess can go below',36,YY(0.5)+16);
+    g.strokeStyle=c.text;g.lineWidth=2;g.beginPath();ws.forEach((lw,i)=>{const aa=Math.exp(-2*lw);const e=Math.min(1.3,E(aa));i?g.lineTo(XX(lw),YY(e)):g.moveTo(XX(lw),YY(e));});g.stroke();g.lineWidth=1;
+    g.beginPath();g.arc(XX(+s.value),YY(Math.min(1.3,e)),7,0,7);g.fillStyle=c.accent2;g.fill();
+    g.fillStyle=c.text;g.fillText('energy of each possible guess',36,16);
+    g.fillStyle=c.muted;g.fillText('narrower ←  width  → wider',W/2-70,H-8);
+  }
+  s.addEventListener('input',upd); upd(); onTheme(upd);
+})();
+
+/* ---------- 4. diffusion Monte Carlo ---------- */
+(function(){
+  const cv=$('#dmcCanvas'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
+  const N0=600, dt=0.02, XMAX=6, NB=60;
+  let walkers=[], ET=0.5, step=0, running=false, flashes=[], eHist=[];
+  function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function reset(){walkers=[];for(let i=0;i<N0;i++)walkers.push(2.2+gauss()*0.5);ET=1.0;step=0;eHist=[];flashes=[];draw();upd();}
+  function tick(){
+    const next=[];
+    for(const x0 of walkers){
+      const x=x0+Math.sqrt(dt)*gauss(), V=x*x/2, w=Math.exp(-(V-ET)*dt);
+      let n=Math.floor(w+Math.random()); n=Math.min(n,3);
+      if(n===0 && Math.random()<0.15) flashes.push({x,c:'die',t:0});
+      if(n>1 && Math.random()<0.3) flashes.push({x,c:'born',t:0});
+      for(let k=0;k<n;k++)next.push(x);
+    }
+    walkers=next.length?next:[0];
+    step++; if(step>150) eHist.push(ET);
+    const recent=eHist.slice(-400), Eref=recent.length>20? recent.reduce((a,b)=>a+b,0)/recent.length : ET;
+    ET=Eref-(0.1/dt)*Math.log(walkers.length/N0);
+  }
+  function est(){if(eHist.length<20)return null;const r=eHist.slice(-600);return r.reduce((a,b)=>a+b,0)/r.length;}
+  function upd(){$('#dmcN').textContent=walkers.length;$('#dmcT').textContent=step;const e=est();$('#dmcE').textContent=e==null?'warming up…':e.toFixed(3);}
+  function draw(){
+    const c=colors(); g.clearRect(0,0,W,H);
+    const X=x=>W/2+x/XMAX*(W/2-10), base=H-40;
+    // histogram
+    const bins=new Array(NB).fill(0); for(const x of walkers){const b=Math.floor((x+XMAX)/(2*XMAX)*NB); if(b>=0&&b<NB)bins[b]++;}
+    const bw=(W-20)/NB, scaleH=(base-30)/(walkers.length*(2*XMAX/NB)*0.62);
+    g.fillStyle=c.accentSoft;
+    bins.forEach((n,i)=>{const h=n*scaleH;g.fillRect(10+i*bw,base-h,bw-1,h);});
+    // exact ground state (normalised density of psi0 in pure DMC ∝ exp(-x^2/2))
+    g.strokeStyle=c.text;g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();
+    for(let x=-XMAX;x<=XMAX;x+=.05){const v=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI); const y=base-v*scaleH*walkers.length*(2*XMAX/NB); x<=-XMAX?g.moveTo(X(x),y):g.lineTo(X(x),y);}g.stroke();g.setLineDash([]);g.lineWidth=1;
+    // potential
+    g.strokeStyle=c.muted;g.beginPath();for(let x=-XMAX;x<=XMAX;x+=.05){const y=base-x*x/2*12;x<=-XMAX?g.moveTo(X(x),y):g.lineTo(X(x),y);}g.stroke();
+    // walkers strip
+    g.fillStyle=c.accent;
+    for(let i=0;i<walkers.length;i+=2){g.globalAlpha=.5;g.fillRect(X(walkers[i])-1,base+10+((i*7919)%18),2,2);}g.globalAlpha=1;
+    flashes.forEach(f=>{g.beginPath();g.arc(X(f.x),base+19,3+f.t*0.6,0,7);g.strokeStyle=f.c==='born'?'#22a55b':'#e0505a';g.globalAlpha=1-f.t/12;g.stroke();g.globalAlpha=1;f.t++;});
+    flashes=flashes.filter(f=>f.t<12);
+    g.fillStyle=c.muted;g.font='13px Crimson Text, serif';g.fillText('grey curve: the spring\'s energy landscape',12,16);g.fillText('dashed: exact answer',12,32);
+  }
+  function loop(){if(!running)return;for(let k=0;k<3;k++)tick();draw();upd();requestAnimationFrame(loop);}
+  $('#dmcRun').addEventListener('click',()=>{running=!running;$('#dmcRun').textContent=running?'❚❚ Pause':'▶ Run';if(running)loop();});
+  $('#dmcReset').addEventListener('click',()=>{running=false;$('#dmcRun').textContent='▶ Run';reset();});
+  reset(); onTheme(draw);
+  autoplayWhenVisible(cv,()=>{if(!running&&step===0)$('#dmcRun').click();});
+})();
+
+/* ---------- 5. results (Table 1, B = 8 T) ---------- */
+(function(){
+  const data=[ // Np, VMC, DMC, DMC err (all μH* above 5.1387 H*), gap (paper, μH*)
+    {np:'12k',  p:1.2, v:1266, d:705, de:45, gap:561},
+    {np:'48k',  p:4.8, v:262,  d:127, de:17, gap:135},
+    {np:'64k',  p:6.4, v:195,  d:93,  de:17, gap:101},
+    {np:'84k',  p:8.4, v:60,   d:34,  de:17, gap:25},
+  ];
+  let sel=0;
+  const seg=$('#sizeSeg'); seg.innerHTML=data.map((d,i)=>`<button data-i="${i}">${d.np} parameters</button>`).join('');
+  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;draw();}});
+  const cv=$('#resChart'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
+  function draw(){
+    const c=colors(); g.clearRect(0,0,W,H);
+    seg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sel));
+    const L=70,R=W-20,T=20,B=H-44, X=p=>L+(p-0.6)/(9-0.6)*(R-L), Y=v=>B-(Math.sqrt(v))/(Math.sqrt(1400))*(B-T);
+    // grid
+    g.font='13px Crimson Text, serif';g.fillStyle=c.muted;g.strokeStyle=c.grid;
+    [0,25,100,300,700,1300].forEach(v=>{g.beginPath();g.moveTo(L,Y(v));g.lineTo(R,Y(v));g.stroke();g.fillText(v,L-34,Y(v)+4);});
+    g.save();g.translate(16,(T+B)/2+40);g.rotate(-Math.PI/2);g.fillText('energy above 5.1387 H* (μH*)',0,0);g.restore();
+    data.forEach(d=>g.fillText(d.np,X(d.p)-10,B+18)); g.fillText('network size (number of parameters) →',L+(R-L)/2-110,B+36);
+    // gap shading
+    data.forEach((d,i)=>{if(i>sel)return;g.fillStyle=c.accentSoft;g.fillRect(X(d.p)-10,Y(d.v),20,Y(d.d)-Y(d.v));});
+    const line=(key,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.5;g.setLineDash(dash||[]);g.beginPath();data.forEach((d,i)=>{if(i>sel)return;i?g.lineTo(X(d.p),Y(d[key])):g.moveTo(X(d.p),Y(d[key]));});g.stroke();g.setLineDash([]);g.lineWidth=1;
+      data.forEach((d,i)=>{if(i>sel)return;g.beginPath();g.arc(X(d.p),Y(d[key]),5,0,7);g.fillStyle=col;g.fill();});};
+    line('v',c.accent2); line('d',c.text,[6,4]);
+    data.forEach((d,i)=>{if(i>sel)return;g.strokeStyle=c.text;g.beginPath();g.moveTo(X(d.p),Y(d.d-d.de));g.lineTo(X(d.p),Y(d.d+d.de));g.stroke();});
+    g.fillStyle=c.accent2;g.fillText('● network alone (VMC)',R-200,T+14);g.fillStyle=c.text;g.fillText('● after DMC\'s check',R-200,T+32);g.fillStyle=c.accent;g.fillText('■ room left to improve',R-200,T+50);
+    const d=data[sel]; $('#rV').textContent=d.v+' μH*'; $('#rD').textContent=d.d+' ± '+d.de+' μH*'; $('#rG').textContent=d.gap+' μH*';
+  }
+  draw(); onTheme(draw);
+  let auto=setInterval(()=>{},1e9);
+  autoplayWhenVisible(cv,()=>{let i=0;sel=0;draw();auto=setInterval(()=>{i++;if(i>=data.length){clearInterval(auto);return;}sel=i;draw();},900);});
+  seg.addEventListener('click',()=>clearInterval(auto));
+})();
+
+/* ---------- 6. illustrations ---------- */
+(function(){
+  const dot=$('#dotCanvas'), gd=dot.getContext('2d'), gas=$('#gasCanvas'), gg=gas.getContext('2d');
+  const pts=[];for(let i=0;i<16;i++)pts.push({x:(i%4+.5)/4,y:(Math.floor(i/4)+.5)/4,ph:Math.random()*7});
+  function frame(t){
+    const c=colors();
+    let W=dot.width,H=dot.height;gd.clearRect(0,0,W,H);
+    const g=gd.createRadialGradient(W/2,H/2,5,W/2,H/2,85);g.addColorStop(0,c.accentSoft);g.addColorStop(1,'rgba(0,0,0,0)');
+    gd.fillStyle=g;gd.beginPath();gd.arc(W/2,H/2,85,0,7);gd.fill();
+    gd.strokeStyle=c.muted;gd.setLineDash([3,5]);gd.beginPath();gd.arc(W/2,H/2,55,0,7);gd.stroke();gd.setLineDash([]);
+    for(let k=0;k<4;k++){const a=t/1400+k*Math.PI/2, r=55+3*Math.sin(t/300+k);gd.beginPath();gd.arc(W/2+r*Math.cos(a),H/2+r*Math.sin(a),8,0,7);gd.fillStyle=c.accent;gd.fill();}
+    gd.fillStyle=c.muted;gd.font='13px Crimson Text, serif';gd.fillText('B field ⊙ out of the screen',8,H-8);
+    W=gas.width;H=gas.height;gg.clearRect(0,0,W,H);gg.strokeStyle=c.grid;gg.strokeRect(40,10,W-80,H-20);
+    pts.forEach(p=>{const x=40+(p.x+0.03*Math.sin(t/700+p.ph))*(W-80), y=10+(p.y+0.03*Math.cos(t/800+p.ph))*(H-20);gg.beginPath();gg.arc(x,y,6,0,7);gg.fillStyle=c.accent;gg.fill();});
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

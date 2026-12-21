@@ -1,4 +1,5 @@
-# Curriculum Vitae
+# Resume
 
+[Download PDF](Files/Poldmaa_resume.pdf)
 
-<iframe src="../Files/CV_SaskiaPoldmaa.pdf" width="80%" height="1200px"></iframe>
+<iframe src="Files/Poldmaa_resume.pdf" width="100%" height="1150px" style="border: 1px solid var(--line); border-radius: 10px;"></iframe>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why did our muon detector see bigger signals in the sky? — explained</title>
+<meta name="description" content="An interactive, plain-language explainer of 'Intrinsic Energy Resolution of Plastic Scintillator Tiles: Muon Beamtest Results' (arXiv:2502.03485).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../explainer.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../index.html#research">← Saskia Põldmaa</a>
+  <button class="theme" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="progress" id="progress"></div>
+
+<main>
+
+<section class="hero reveal">
+  <p class="kicker">Research explained · 5 minute read</p>
+  <h1>We flew a particle detector to 24 km, saw something strange, and took it to CERN to find out why</h1>
+  <p class="lede">A homemade muon detector on a weather balloon recorded bigger and bigger signals as it climbed. Was it measuring the energy of particles from space? We tested it in a particle beam at CERN. The answer turned out to be much more down to earth.</p>
+  <div class="paperbox">
+    <div class="paper-title">Intrinsic Energy Resolution of Plastic Scintillator Tiles: Muon Beamtest Results</div>
+    <div class="paper-authors"><b>S. Põldmaa</b>, R. Paabo, M. Rannut, V. Jürgens, A. Jakobson, M. Schwinzerl, Ş. Esen, M. van Dijk, J. Petersen, S. M. Zoechling, M. Joos</div>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2502.03485" target="_blank" rel="noopener">Read on arXiv →</a> &nbsp; <a href="../../index.html?show=article.md">PDF on this site</a></div>
+  </div>
+  <div class="tldr"><b>In one sentence:</b> the bigger signals came from the cold, not from more energetic particles. A thin plastic detector can't tell a fast muon from a slow one.</div>
+</section>
+
+<section class="reveal">
+  <p class="step">1</p>
+  <h2>Particles raining from the sky</h2>
+  <p>High-energy particles from space crash into the top of our atmosphere all the time. The collisions make showers of new particles, and the hardiest of them are <b>muons</b>, heavier cousins of the electron. About one muon passes through every square centimetre of your body each minute.</p>
+  <div class="widget">
+    <canvas id="rain" width="720" height="240" aria-label="Muons passing through a detector (illustration)"></canvas>
+    <p class="caption">When a muon crosses the plastic tile, the plastic gives off a tiny flash of light. A light sensor (an SiPM) turns the flash into an electrical pulse. Illustration.</p>
+  </div>
+  <p>Our detector, <b>COSMOSS</b>, was just that: a 6 × 6 × 2 cm tile of plastic scintillator, an SiPM light sensor, and an Arduino to record every pulse. It's light and cheap enough to fly on a balloon.</p>
+</section>
+
+<section class="reveal">
+  <p class="step">2</p>
+  <h2>The surprise from the stratosphere</h2>
+  <p>We flew two of these detectors on a high-altitude balloon. It climbed for 86 minutes and reached 24 km. As it rose, <b>the pulses got bigger</b>.</p>
+  <p>A tempting explanation: muons up high carry more energy, and more energetic particles leave more energy behind, so they make brighter flashes. If that were true, a cheap plastic tile could measure muon energy, which would be really useful for balloon experiments where every gram counts. We had to test it with muons of <em>known</em> energy.</p>
+</section>
+
+<section class="reveal">
+  <p class="step">3</p>
+  <h2>Why one muon tells you almost nothing</h2>
+  <p>A muon doesn't lose a fixed amount of energy in the plastic. It knocks electrons loose at random, and once in a while it hits one very hard. So identical muons make very different flashes, and you have to look at many of them. Fire some muons through the tile and watch the pile of signal sizes build up.</p>
+  <div class="widget">
+    <label class="row">Muon energy: <b id="eOut">2.0 GeV</b></label>
+    <input type="range" id="eSlider" min="0.5" max="10" step="0.1" value="2">
+    <canvas id="landau" width="720" height="260" aria-label="Histogram of signal sizes"></canvas>
+    <div class="controls">
+      <button class="btn" id="fire">Fire 500 muons</button>
+      <button class="btn ghost" id="clear">Clear</button>
+      <span class="readout">Muons: <b id="count">0</b> · most common signal: <b id="mpv">–</b></span>
+    </div>
+    <p class="caption">The lopsided shape, with a long tail of rare hard hits, is a Landau distribution. That's the shape we measured too. Try changing the energy: between 0.5 and 10 GeV, the peak barely moves. Simulation based on standard energy-loss physics, not our data.</p>
+  </div>
+  <p>This is the key physics. In this energy range a muon's average energy loss is almost flat, a famous plateau described by the <em>Bethe–Bloch</em> formula. The random spread from one muon to the next is far larger than the small shift from changing the energy.</p>
+</section>
+
+<section class="reveal">
+  <p class="step">4</p>
+  <h2>Testing it at CERN</h2>
+  <p>In September 2024 we took the detector to CERN's T10 beamline through the <em>Beamline for Schools</em> competition. The beam contains muons of many energies, so we needed a way to pick out muons within a narrow energy range. Our trick used two <b>Cherenkov counters</b>: tubes of CO<sub>2</sub> gas that only light up when a particle is faster than a threshold. Pressing more gas into a tube lowers its threshold.</p>
+  <p>We set one tube at slightly higher pressure than the other. A muon that lights up <em>one tube but not the other</em> must have an energy between the two thresholds. We called this <b>momentum bracketing</b>. Try it:</p>
+  <div class="widget">
+    <div class="two-col tight">
+      <div><label class="row">Tube A pressure: <b id="pAOut"></b></label><input type="range" id="pA" min="1" max="14" step="0.1" value="6"></div>
+      <div><label class="row">Tube B pressure: <b id="pBOut"></b></label><input type="range" id="pB" min="1" max="14" step="0.1" value="8"></div>
+    </div>
+    <label class="row">Muon energy: <b id="muOut"></b></label>
+    <input type="range" id="mu" min="0.2" max="8" step="0.01" value="1.25">
+    <canvas id="cher" width="720" height="200" aria-label="Two Cherenkov counters"></canvas>
+    <div class="readout" id="bracketOut"></div>
+    <p class="caption">Thresholds use the paper's formula (Eq. 4.2) for CO<sub>2</sub>, without the small pressure corrections we measured. Energies are kinetic energies.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <p class="step">5</p>
+  <h2>The result: no connection</h2>
+  <p>With muons sorted into energy brackets, we checked whether higher-energy brackets gave bigger or wider signals. We measured the <b>correlation</b>: +1 means "always bigger", −1 means "always smaller", and 0 means "no connection at all".</p>
+  <div class="widget">
+    <canvas id="corr" width="720" height="300" aria-label="Correlation coefficients per detector"></canvas>
+    <p class="caption">Real values from Table 1 of the paper: the correlation between muon energy and the signal's most common value (peak) and its spread (width), for our balloon detector and three of CERN's detectors.</p>
+  </div>
+  <p>Every correlation is weak. Our balloon detector's is essentially zero. Muon energy didn't make the signals noticeably bigger, whether the light was read by an SiPM or a classic photomultiplier tube. The one larger value, the width for the lead-glass calorimeter, we traced to particles from the beam that weren't muons. They leaked through the block meant to stop them, and the leakage got worse at higher beam energies.</p>
+</section>
+
+<section class="reveal">
+  <p class="step">6</p>
+  <h2>So what happened on the balloon?</h2>
+  <p>The stratosphere is cold, around −55 °C at the heights we reached. SiPM light sensors are sensitive to temperature: in the cold, the same flash of light gives a bigger electrical pulse. To test this we packed the detector in dry ice and put it back in the beam.</p>
+  <div class="widget">
+    <label class="row">Sensor temperature: <b id="tOut">20 °C</b></label>
+    <input type="range" id="tSlider" min="-78" max="20" step="1" value="20">
+    <canvas id="pulse" width="720" height="220" aria-label="SiPM pulse at different temperatures"></canvas>
+    <div class="readout">Most common pulse height: <b id="vOut">18 mV</b> <span class="muted">(measured: 18 mV at room temperature → 25 mV at −78 °C)</span></div>
+    <p class="caption">The two endpoints are our measurements. Values in between are a straight line between them, for illustration.</p>
+  </div>
+  <p>Cooled to −78 °C, the most common pulse grew from <b>18 mV to 25 mV</b>, with exactly the same beam. That's the effect we saw on the balloon. The bigger signals up high came from the cold, not from more energetic muons.</p>
+</section>
+
+<section class="reveal">
+  <h2>What we learned</h2>
+  <p>Thin plastic tiles are great for <em>counting</em> muons, but they can't measure their energy in this range. Physics sets that limit, not our electronics. And anyone flying SiPMs into the cold has to correct for temperature, or they'll end up chasing a signal that isn't there.</p>
+  <div class="paperbox end">
+    <div class="paper-title">Want the details?</div>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2502.03485" target="_blank" rel="noopener">Read the full paper on arXiv →</a> &nbsp; <a href="../../index.html#research">← Back to research</a></div>
+  </div>
+</section>
+
+</main>
+<footer class="foot">Saskia Põldmaa · explainer written for non-specialists; the paper is the authoritative source.</footer>
+
+<script src="../explainer-common.js"></script>
+<script>
+/* 1. muon rain (illustration) */
+(function(){
+  const cv=$('#rain'),g=cv.getContext('2d'),W=cv.width,H=cv.height; let ms=[], flash=0;
+  function frame(){
+    const c=colors(); g.clearRect(0,0,W,H);
+    if(Math.random()<0.06) ms.push({x:W*0.2+Math.random()*W*0.6,y:-10,vx:(Math.random()-.5)*1.2,vy:5+Math.random()*2});
+    const tx=W/2-90,ty=H-80,tw=180,th=36;
+    g.fillStyle=flash>0?`rgba(120,140,255,${0.25+flash/20})`:c.accentSoft; g.fillRect(tx,ty,tw,th);
+    g.strokeStyle=c.accent;g.strokeRect(tx,ty,tw,th);
+    g.fillStyle=c.text;g.fillRect(tx+tw/2-8,ty+th,16,10);
+    g.font='14px Crimson Text, serif';g.fillStyle=c.muted;g.fillText('plastic scintillator tile',tx+tw+12,ty+16);g.fillText('SiPM light sensor',tx+tw/2+16,ty+th+12);
+    ms.forEach(m=>{const py=m.y;m.x+=m.vx;m.y+=m.vy; if(py<ty&&m.y>=ty&&m.x>tx&&m.x<tx+tw)flash=10;
+      g.strokeStyle=c.accent2;g.lineWidth=2;g.beginPath();g.moveTo(m.x-m.vx*5,m.y-m.vy*5);g.lineTo(m.x,m.y);g.stroke();g.lineWidth=1;});
+    ms=ms.filter(m=>m.y<H+20); if(flash>0)flash--;
+    g.fillStyle=c.muted;g.fillText('μ',8,18);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* 3. Landau histogram (Moyal approximation; mild relativistic rise) */
+(function(){
+  const cv=$('#landau'),g=cv.getContext('2d'),W=cv.width,H=cv.height, NB=70, XMAX=60;
+  let bins=new Array(NB).fill(0), n=0;
+  const s=$('#eSlider');
+  // mpv in arbitrary "mV-like" units; relativistic rise of a few % over 0.5-10 GeV
+  const mpvOf=E=>18*(1+0.035*Math.log(E/0.5)/Math.log(20));
+  function sampleMoyal(){ // Moyal: x = -2 ln(chi^2_1 / 1)?? use inverse: Y~Gamma(1/2,2) => L = -ln(Y)
+    let z=0; for(let i=0;i<1;i++){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    return -Math.log(z*z); }
+  function fire(k){const E=+s.value, m=mpvOf(E), w=2.2;
+    for(let i=0;i<k;i++){const x=m+w*sampleMoyal()+ (Math.random()-.5)*1.5; const b=Math.floor(x/XMAX*NB); if(b>=0&&b<NB)bins[b]++; n++;} draw();}
+  function draw(){
+    const c=colors();g.clearRect(0,0,W,H);const L=40,B=H-34,bw=(W-L-10)/NB, mx=Math.max(10,...bins);
+    g.strokeStyle=c.grid;g.beginPath();g.moveTo(L,B);g.lineTo(W-10,B);g.stroke();
+    g.fillStyle=c.accent;bins.forEach((v,i)=>{const h=v/mx*(B-20);g.fillRect(L+i*bw,B-h,bw-1,h);});
+    g.fillStyle=c.muted;g.font='13px Crimson Text, serif';
+    for(let v=0;v<=XMAX;v+=10)g.fillText(v,L+v/XMAX*(W-L-10)-6,B+16);
+    g.fillText('signal size (mV-like units) →',W/2-80,B+30);
+    const m=mpvOf(+s.value); g.strokeStyle=c.accent2;g.setLineDash([4,4]);g.beginPath();g.moveTo(L+m/XMAX*(W-L-10),12);g.lineTo(L+m/XMAX*(W-L-10),B);g.stroke();g.setLineDash([]);
+    g.fillStyle=c.accent2;g.fillText('expected peak at this energy',L+m/XMAX*(W-L-10)+6,22);
+    $('#count').textContent=n; let bi=bins.indexOf(Math.max(...bins)); $('#mpv').textContent=n? ((bi+.5)/NB*XMAX).toFixed(1):'–';
+  }
+  s.addEventListener('input',()=>{$('#eOut').textContent=(+s.value).toFixed(1)+' GeV';draw();});
+  $('#fire').addEventListener('click',()=>fire(500));
+  $('#clear').addEventListener('click',()=>{bins.fill(0);n=0;draw();});
+  draw(); onTheme(draw);
+  autoplayWhenVisible(cv,()=>{let k=0;const t=setInterval(()=>{fire(120);if(++k>8)clearInterval(t);},120);});
+})();
+
+/* 4. Cherenkov bracketing (paper Eq. 4.2, CO2, k = 4.5e-4 /bar) */
+(function(){
+  const k=4.5e-4, m=0.10566; // GeV
+  const thr=p=>{const x=k*p;return ((1+x)/Math.sqrt(x*x+2*x)-1)*m;};
+  const cv=$('#cher'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function upd(){
+    const pA=+$('#pA').value,pB=+$('#pB').value,E=+$('#mu').value, tA=thr(pA), tB=thr(pB);
+    $('#pAOut').textContent=pA.toFixed(1)+' bar (lights above '+tA.toFixed(2)+' GeV)';
+    $('#pBOut').textContent=pB.toFixed(1)+' bar (lights above '+tB.toFixed(2)+' GeV)';
+    $('#muOut').textContent=E.toFixed(2)+' GeV';
+    const litA=E>tA, litB=E>tB, c=colors();
+    g.clearRect(0,0,W,H);
+    const tube=(x,lit,label)=>{g.fillStyle=lit?'rgba(110,140,255,.55)':c.grid;g.fillRect(x,60,200,70);g.strokeStyle=c.text;g.strokeRect(x,60,200,70);
+      g.fillStyle=c.text;g.font='15px Crimson Text, serif';g.fillText(label+(lit?' — light!':' — dark'),x+8,52);
+      if(lit){for(let i=0;i<9;i++){g.strokeStyle='rgba(90,110,255,.8)';g.beginPath();const x0=x+15+i*20;g.moveTo(x0,95);g.lineTo(x0+14,70);g.stroke();}}};
+    g.strokeStyle=c.accent2;g.lineWidth=3;g.beginPath();g.moveTo(20,95);g.lineTo(W-20,95);g.stroke();g.lineWidth=1;
+    g.fillStyle=c.accent2;g.fillText('muon →',22,88);
+    tube(150,litA,'Tube A'); tube(420,litB,'Tube B');
+    const lo=Math.min(tA,tB),hi=Math.max(tA,tB);
+    let msg;
+    if(litA!==litB) msg=`<b class="accent">In the bracket!</b> Only one tube lit, so this muon's energy is between ${lo.toFixed(2)} and ${hi.toFixed(2)} GeV.`;
+    else if(litA) msg='Both tubes lit: the muon is faster than both thresholds, so its energy is only known to be above '+hi.toFixed(2)+' GeV.';
+    else msg='Neither tube lit: the muon is slower than both thresholds.';
+    $('#bracketOut').innerHTML=msg;
+    // energy axis
+    const X=e=>40+e/8*(W-80);g.strokeStyle=c.grid;g.beginPath();g.moveTo(40,170);g.lineTo(W-40,170);g.stroke();
+    g.fillStyle=c.accentSoft;g.fillRect(X(Math.min(lo,8)),162,X(Math.min(hi,8))-X(Math.min(lo,8)),16);
+    g.fillStyle=c.muted;g.font='12px Crimson Text, serif';for(let e=0;e<=8;e+=2)g.fillText(e+' GeV',X(e)-14,192);
+    g.beginPath();g.arc(X(E),170,6,0,7);g.fillStyle=c.accent2;g.fill();
+  }
+  ['pA','pB','mu'].forEach(id=>$('#'+id).addEventListener('input',upd)); upd(); onTheme(upd);
+})();
+
+/* 5. correlation table (paper Table 1) */
+(function(){
+  const rows=[['Balloon detector\n(pulse height)',0.129,-0.001],['Balloon detector\n(pulse area)',-0.027,0.004],['Scintillator S2',-0.206,0.163],['Scintillator S3',-0.244,-0.057],['Lead-glass\ncalorimeter',-0.044,0.312]];
+  const cv=$('#corr'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const c=colors();g.clearRect(0,0,W,H);
+    const L=20,R=W-20,T=30,B=H-60,Y=v=>T+(1-v)/2*(B-T),gw=(R-L)/rows.length;
+    g.font='13px Crimson Text, serif';
+    [1,0.5,0,-0.5,-1].forEach(v=>{g.strokeStyle=v===0?c.muted:c.grid;g.beginPath();g.moveTo(L+30,Y(v));g.lineTo(R,Y(v));g.stroke();g.fillStyle=c.muted;g.fillText((v>0?'+':'')+v,L-4,Y(v)+4);});
+    g.fillStyle=c.muted;g.fillText('+1 = always bigger',L+34,Y(1)+16);g.fillText('−1 = always smaller',L+34,Y(-1)-6);
+    rows.forEach(([lab,mpv,sig],i)=>{const x=L+30+i*(gw-6)+10, bw=(gw-40)/2;
+      [[mpv,c.accent],[sig,c.accent2]].forEach(([v,col],j)=>{g.fillStyle=col;const y0=Y(0),y1=Y(v);g.fillRect(x+j*(bw+4),Math.min(y0,y1),bw,Math.max(2,Math.abs(y1-y0)));
+        g.fillStyle=c.text;g.fillText(Math.abs(v)<0.005?'0.00':(v>0?'+':'')+v.toFixed(2),x+j*(bw+4)-2,v>=0?y1-5:y1+14);});
+      g.fillStyle=c.text;lab.split('\n').forEach((t,k)=>g.fillText(t,x-4,B+20+k*15));});
+    g.fillStyle=c.accent;g.fillText('■ signal peak',L+34,16);g.fillStyle=c.accent2;g.fillText('■ signal width',L+130,16);
+  }
+  draw(); onTheme(draw);
+})();
+
+/* 6. temperature and pulse height (endpoints measured, linear in between) */
+(function(){
+  const s=$('#tSlider'),cv=$('#pulse'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function upd(){
+    const T=+s.value, v=18+(20-T)/(98)*7, c=colors();
+    $('#tOut').textContent=T+' °C'+(T<=-50&&T>=-60?' (about the stratosphere)':'');$('#vOut').textContent=v.toFixed(1)+' mV';
+    g.clearRect(0,0,W,H);const L=50,B=H-30,X=t=>L+t/200*(W-L-20),Y=mv=>B-mv/30*(B-20);
+    g.strokeStyle=c.grid;[0,10,20,30].forEach(mv=>{g.beginPath();g.moveTo(L,Y(mv));g.lineTo(W-20,Y(mv));g.stroke();g.fillStyle=c.muted;g.font='13px Crimson Text, serif';g.fillText(mv+' mV',6,Y(mv)+4);});
+    const pulse=(amp,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.5;g.setLineDash(dash||[]);g.beginPath();for(let t=0;t<=200;t++){const y=t<20?0:amp*(Math.exp(-(t-20)/45)-Math.exp(-(t-20)/4));t?g.lineTo(X(t),Y(y)):g.moveTo(X(t),Y(y));}g.stroke();g.setLineDash([]);g.lineWidth=1;};
+    const norm=1/0.83; // peak of the double exponential
+    pulse(18*norm,c.muted,[5,4]); pulse(v*norm,c.accent);
+    g.fillStyle=c.muted;g.fillText('room temperature (dashed)',W-200,30);g.fillText('time →',W-70,B+20);
+  }
+  s.addEventListener('input',upd); upd(); onTheme(upd);
+})();
+</script>
+</body>
+</html>
