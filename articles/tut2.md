@@ -1,7 +1,7 @@
 # Working With Real Data
 
 <a href="https://github.com/saskiapoldmaa/saskiapoldmaa.github.io/blob/main/Files/tutorial_03_working_with_monitor_and_raw_data_files.ipynb" download>
-    <button style="background-color:#616eff; color:white; border:none; padding:7px 12px; cursor:pointer; font-size:15px; border-radius:5px;">
+    <button style="background-color:#a882ff; color:#1e1e1e; border:none; padding:7px 12px; cursor:pointer; font-size:15px; border-radius:5px;">
          👇 Try it out yourself!
     </button>
 </a>

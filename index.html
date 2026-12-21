@@ -19,10 +19,10 @@
             --accent-soft: rgba(127, 109, 242, .12);
             --accent-glow: rgba(127, 109, 242, .32);
             --bg: #ffffff;
-            --panel: #f6f6f6;
-            --text: #222222;
-            --muted: #6e6e6e;
-            --line: #e3e3e3;
+            --panel: #f7f5ff;
+            --text: #1e1e1e;
+            --muted: #1e1e1e;
+            --line: #e3dcff;
             --nav-w: 270px;
             --head-h: 56px;
         }
@@ -34,9 +34,9 @@
             --accent-glow: rgba(168, 130, 255, .35);
             --bg: #1e1e1e;
             --panel: #262626;
-            --text: #e8e8e8;
-            --muted: #9e9e9e;
-            --line: #363636;
+            --text: #ffffff;
+            --muted: #ffffff;
+            --line: #3a3150;
         }
 
         * { box-sizing: border-box; }
@@ -174,7 +174,7 @@
         .search-result:hover { background: var(--accent-soft); }
         .search-result-title { color: var(--accent); font-weight: 600; }
         .search-result-snippet { color: var(--muted); font-size: .92rem; }
-        mark { background: #fff3a6; color: inherit; padding: 0 2px; border-radius: 2px; }
+        mark { background: var(--accent-soft); color: inherit; padding: 0 2px; border-radius: 2px; }
         body.dark mark { background: rgba(168, 130, 255, .38); color: #fff; }
 
         /* ---------- main ---------- */
@@ -259,7 +259,14 @@
         .article table { border-collapse: collapse; }
         .article td, .article th { border: 1px solid var(--line); padding: 4px 10px; }
         pre { background: var(--panel); padding: 12px; border-radius: 8px; overflow-x: auto; font-family: "Courier New", monospace; font-size: .95rem; }
-        body.dark .hljs { background: transparent; color: #e6e6e6; }
+        /* code: purple + white only */
+        .hljs { background: transparent !important; color: var(--text) !important; }
+        .hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-selector-tag, .hljs-name { color: var(--accent) !important; font-weight: 600; }
+        .hljs-string, .hljs-number, .hljs-title, .hljs-title.function_, .hljs-attr, .hljs-symbol, .hljs-meta { color: var(--accent-deep) !important; }
+        .hljs-comment, .hljs-quote { color: var(--text) !important; font-style: italic; opacity: .85; }
+        .hljs-params, .hljs-variable, .hljs-operator, .hljs-punctuation { color: var(--text) !important; }
+        .article a { color: var(--accent); }
+        .article blockquote { border-left: 3px solid var(--accent); margin-left: 0; padding-left: 14px; }
         .back-home { display: inline-block; margin-bottom: 10px; font-size: 1rem; color: var(--muted); }
 
         .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
@@ -595,14 +602,14 @@
                         const v = (Math.sin(Math.PI * a) * Math.sin(2 * Math.PI * b) - Math.sin(2 * Math.PI * a) * Math.sin(Math.PI * b)) / 1.54
                             + 0.25 * Math.sin(ph) * (Math.sin(Math.PI * a) * Math.sin(3 * Math.PI * b) - Math.sin(3 * Math.PI * a) * Math.sin(Math.PI * b));
                         const k = Math.max(-1, Math.min(1, v)), m = Math.abs(k);
-                        const base = dark ? 30 : 255;
-                        const col = k > 0 ? [base + m * (80 - base), base + m * (100 - base), base + m * (235 - base)] : [base + m * (230 - base), base + m * (80 - base), base + m * (90 - base)];
+                        const z0 = dark ? [38, 38, 38] : [247, 245, 255], pos = dark ? [168, 130, 255] : [127, 109, 242], neg = dark ? [255, 255, 255] : [30, 30, 30];
+                        const tgt = k > 0 ? pos : neg, col = [z0[0] + m * (tgt[0] - z0[0]), z0[1] + m * (tgt[1] - z0[1]), z0[2] + m * (tgt[2] - z0[2])];
                         for (let dj = 0; dj < step; dj++) for (let di = 0; di < step; di++) {
                             const p = ((j + dj) * W + i + di) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
                         }
                     }
                     g.putImageData(img, 0, 0);
-                    g.strokeStyle = 'rgba(0,0,0,.35)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, H); g.lineTo(W, 0); g.stroke(); g.setLineDash([]);
+                    g.strokeStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.35)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, H); g.lineTo(W, 0); g.stroke(); g.setLineDash([]);
                 } else {
                     g.fillStyle = bg; g.fillRect(0, 0, W, H);
                     if (Math.random() < .08) muons.push({ x: W * (.15 + Math.random() * .7), y: -10, vx: (Math.random() - .5) * 1.5, vy: 6 + Math.random() * 2 });
@@ -610,7 +617,7 @@
                     g.fillStyle = flash > 0 ? `rgba(168,130,255,${.25 + flash / 18})` : 'rgba(168,130,255,.18)';
                     g.fillRect(tx, ty, tw, th); g.strokeStyle = accent; g.lineWidth = 2; g.strokeRect(tx, ty, tw, th);
                     muons.forEach(m => { const py = m.y; m.x += m.vx; m.y += m.vy; if (py < ty && m.y >= ty && m.x > tx && m.x < tx + tw) flash = 10;
-                        g.strokeStyle = '#e8743b'; g.lineWidth = 3; g.beginPath(); g.moveTo(m.x - m.vx * 5, m.y - m.vy * 5); g.lineTo(m.x, m.y); g.stroke(); });
+                        g.strokeStyle = s.getPropertyValue('--text').trim(); g.lineWidth = 3; g.beginPath(); g.moveTo(m.x - m.vx * 5, m.y - m.vy * 5); g.lineTo(m.x, m.y); g.stroke(); });
                     muons = muons.filter(m => m.y < H + 30); if (flash > 0) flash--;
                     g.lineWidth = 1; g.fillStyle = muted; g.font = '18px Crimson Text, serif'; g.fillText('μ⁻ from the sky', 14, 26);
                 }

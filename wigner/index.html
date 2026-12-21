@@ -12,8 +12,8 @@
 </script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <style>
-  :root { --accent: #7f6df2; --accent-soft: rgba(127, 109, 242, .12); --bg: #fff; --panel: #f6f6f6; --text: #222222; --muted: #6e6e6e; --line: #e3e3e3; --warn: #b45309; }
-  body.dark { --accent: #a882ff; --accent-soft: rgba(168, 130, 255, .15); --bg: #1e1e1e; --panel: #262626; --text: #e8e8e8; --muted: #9e9e9e; --line: #363636; --warn: #f59e0b; }
+  :root { --accent: #7f6df2; --accent-soft: rgba(127, 109, 242, .12); --accent-light: #5b45d6; --bg: #fff; --panel: #f7f5ff; --text: #1e1e1e; --muted: #1e1e1e; --line: #e3dcff; --warn: #5b45d6; }
+  body.dark { --accent: #a882ff; --accent-soft: rgba(168, 130, 255, .15); --accent-light: #d7c8ff; --bg: #1e1e1e; --panel: #262626; --text: #ffffff; --muted: #ffffff; --line: #3a3150; --warn: #d7c8ff; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body { font-family: "Crimson Text", Georgia, serif; font-size: 17px; background: var(--bg); color: var(--text); display: flex; }
@@ -25,7 +25,7 @@
   .row { display: flex; gap: 8px; }
   input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; }
   input[type=text]:focus { border-color: var(--accent); }
-  input.bad { border-color: #e0505a; }
+  input.bad { border-color: var(--accent); }
   button { font-family: inherit; font-size: 1rem; cursor: pointer; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 6px 14px; }
   button.ghost { background: var(--bg); color: var(--text); border-color: var(--line); }
   button.ghost:hover, button.ghost.on { border-color: var(--accent); color: var(--accent); }
@@ -33,7 +33,7 @@
   .presets button { font-size: .92rem; padding: 3px 10px; border-radius: 999px; }
   .formula { min-height: 46px; display: flex; align-items: center; justify-content: center; margin: 12px 0 2px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
   .formula mjx-container { margin: 0 !important; }
-  .err { color: #e0505a; font-size: .95rem; min-height: 1.2em; margin-top: 4px; }
+  .err { color: var(--accent-light); font-size: .95rem; min-height: 1.2em; margin-top: 4px; }
   .alpha { margin-top: 6px; }
   .alpha .line { display: grid; grid-template-columns: 62px 1fr 74px; gap: 8px; align-items: center; margin: 6px 0; }
   .alpha input[type=number] { width: 74px; font: inherit; font-size: .95rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
@@ -234,7 +234,10 @@
   /* ---------- 3D plot ---------- */
   function themeColors() {
     const s = getComputedStyle(document.body), dark = document.body.classList.contains('dark');
-    return { text: s.getPropertyValue('--text').trim(), grid: dark ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.1)', zero: dark ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.45)', bg: s.getPropertyValue('--bg').trim(), dark };
+    return { text: s.getPropertyValue('--text').trim(), accent: s.getPropertyValue('--accent').trim(), accentLight: s.getPropertyValue('--accent-light').trim(),
+             grid: dark ? 'rgba(168,130,255,.16)' : 'rgba(127,109,242,.18)', zero: dark ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.45)', bg: s.getPropertyValue('--bg').trim(), dark,
+             // diverging scale: white (negative) - dark violet (zero) - purple (positive); inverted shades in light mode
+             scale: dark ? [[0, '#ffffff'], [0.5, '#2f2747'], [1, '#a882ff']] : [[0, '#1e1e1e'], [0.5, '#efeaff'], [1, '#7f6df2']] };
   }
 
   function render(themeOnly) {
@@ -252,12 +255,12 @@
     const xs = Array.from(r.xs), ps = Array.from(r.ps);
     const ax = { showbackground: false, gridcolor: col.grid, zerolinecolor: col.zero, linecolor: col.grid, color: col.text };
     const data = [
-      { type: 'surface', x: xs, y: ps, z, colorscale: 'Viridis', cmin: wmin, cmax: wmax,
+      { type: 'surface', x: xs, y: ps, z, colorscale: col.scale, cmin: -amp, cmax: amp,
         contours: { z: { show: true, usecolormap: true, project: { z: true } } },
         colorbar: { title: { text: 'W(x,p)', side: 'right', font: { color: col.text } }, thickness: 14, len: 0.6, tickfont: { color: col.text } },
         hovertemplate: 'x=%{x:.2f}<br>p=%{y:.2f}<br>W=%{z:.4f}<extra></extra>' },
-      { type: 'scatter3d', mode: 'lines', x: xs, y: xs.map(() => L * 0.98), z: rx.map(v => v * sx), line: { color: '#1f77b4', width: 4 }, name: '|ψ(x)|²', hoverinfo: 'skip' },
-      { type: 'scatter3d', mode: 'lines', x: ps.map(() => L * 0.98), y: ps, z: rp.map(v => v * sp), line: { color: '#7ad151', width: 4 }, name: '|ψ(p)|²', hoverinfo: 'skip' },
+      { type: 'scatter3d', mode: 'lines', x: xs, y: xs.map(() => L * 0.98), z: rx.map(v => v * sx), line: { color: col.text, width: 4 }, name: '|ψ(x)|²', hoverinfo: 'skip' },
+      { type: 'scatter3d', mode: 'lines', x: ps.map(() => L * 0.98), y: ps, z: rp.map(v => v * sp), line: { color: col.accentLight, width: 4 }, name: '|ψ(p)|²', hoverinfo: 'skip' },
     ];
     const layout = {
       uirevision: 'keep', paper_bgcolor: col.bg, font: { family: 'Crimson Text, serif', color: col.text },
@@ -271,15 +274,17 @@
   }
 
   /* ---------- 2D top view (own canvas, very fast) ---------- */
-  const VIRIDIS = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
-  function viridis(t) { t = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1); const i = Math.min(VIRIDIS.length - 2, Math.floor(t)), f = t - i, a = VIRIDIS[i], b = VIRIDIS[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function diverging(t, col) { // t in [-1, 1]
+    const sc = col.scale, z = hex(sc[1][1]), e = hex(t > 0 ? sc[2][1] : sc[0][1]), m = Math.min(1, Math.abs(t));
+    return [z[0] + (e[0] - z[0]) * m, z[1] + (e[1] - z[1]) * m, z[2] + (e[2] - z[2]) * m]; }
   function draw2d() {
     const r = last, P = r.P, cv = $('cv2'), g = cv.getContext('2d'), S = cv.width, pad = 56, D = S - 2 * pad, col = themeColors();
     let wmin = 0, wmax = 0; for (const v of r.W) { if (v > wmax) wmax = v; if (v < wmin) wmin = v; }
     g.fillStyle = col.bg; g.fillRect(0, 0, S, S);
     const img = g.createImageData(P, P);
     for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) {
-      const c = viridis((r.W[j * P + i] - wmin) / (wmax - wmin || 1)), k = ((P - 1 - j) * P + i) * 4;
+      const c = diverging(r.W[j * P + i] / (Math.max(wmax, -wmin) || 1), col), k = ((P - 1 - j) * P + i) * 4;
       img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
     }
     const off = document.createElement('canvas'); off.width = P; off.height = P; off.getContext('2d').putImageData(img, 0, 0);

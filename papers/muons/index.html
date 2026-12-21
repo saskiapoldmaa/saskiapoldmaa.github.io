@@ -186,9 +186,9 @@
     $('#muOut').textContent=E.toFixed(2)+' GeV';
     const litA=E>tA, litB=E>tB, c=colors();
     g.clearRect(0,0,W,H);
-    const tube=(x,lit,label)=>{g.fillStyle=lit?'rgba(110,140,255,.55)':c.grid;g.fillRect(x,60,200,70);g.strokeStyle=c.text;g.strokeRect(x,60,200,70);
+    const tube=(x,lit,label)=>{g.fillStyle=lit?c.accentSoft:c.grid;g.fillRect(x,60,200,70);g.strokeStyle=c.text;g.strokeRect(x,60,200,70);
       g.fillStyle=c.text;g.font='15px Crimson Text, serif';g.fillText(label+(lit?' — light!':' — dark'),x+8,52);
-      if(lit){for(let i=0;i<9;i++){g.strokeStyle='rgba(90,110,255,.8)';g.beginPath();const x0=x+15+i*20;g.moveTo(x0,95);g.lineTo(x0+14,70);g.stroke();}}};
+      if(lit){for(let i=0;i<9;i++){g.strokeStyle=c.accent;g.beginPath();const x0=x+15+i*20;g.moveTo(x0,95);g.lineTo(x0+14,70);g.stroke();}}};
     g.strokeStyle=c.accent2;g.lineWidth=3;g.beginPath();g.moveTo(20,95);g.lineTo(W-20,95);g.stroke();g.lineWidth=1;
     g.fillStyle=c.accent2;g.fillText('muon →',22,88);
     tube(150,litA,'Tube A'); tube(420,litB,'Tube B');

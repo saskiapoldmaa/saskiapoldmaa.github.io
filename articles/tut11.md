@@ -7,7 +7,7 @@ Inside the extracted folder, you will see files with even longer names, like 172
 Let's try to open one of these files and see what's inside. Download the Jupyter Notebook below:
 
 <a href="https://github.com/saskiapoldmaa/saskiapoldmaa.github.io/blob/main/Files/monitor_and_raw_data_files.ipynb" download>
-    <button style="background-color:#616eff; color:white; border:none; padding:7px 12px; cursor:pointer; font-size:15px; border-radius:5px;">
+    <button style="background-color:#a882ff; color:#1e1e1e; border:none; padding:7px 12px; cursor:pointer; font-size:15px; border-radius:5px;">
          👇 Try it out yourself!
     </button>
 </a>

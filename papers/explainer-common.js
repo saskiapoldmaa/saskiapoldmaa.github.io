@@ -5,8 +5,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function colors() {
   const s = getComputedStyle(document.body);
   const g = k => s.getPropertyValue(k).trim();
+  const rgb = k => g(k).split(',').map(Number);
   return { text: g('--text'), muted: g('--muted'), grid: g('--grid'), accent: g('--accent'),
-           accentSoft: g('--accent-soft'), accent2: g('--accent2'), bg: g('--bg') };
+           accentSoft: g('--accent-soft'), accentLight: g('--accent-light'), accent2: g('--accent2'), bg: g('--bg'),
+           pos: rgb('--pos'), neg: rgb('--neg'), zero: rgb('--zero') };
 }
 
 const themeListeners = [];

@@ -1,7 +1,7 @@
 # Deep Dive Into QDC Data (Special Guests: TDC & Scaler Datasets!)
 
 <a href="https://github.com/saskiapoldmaa/saskiapoldmaa.github.io/blob/main/Files/tutorial_04_deep_dive_into_qdc_data.ipynb" download>
-    <button style="background-color:#616eff; color:white; border:none; padding:7px 12px; cursor:pointer; font-size:15px; border-radius:5px;">
+    <button style="background-color:#a882ff; color:#1e1e1e; border:none; padding:7px 12px; cursor:pointer; font-size:15px; border-radius:5px;">
          👇 Try it out yourself!
     </button>
 </a>

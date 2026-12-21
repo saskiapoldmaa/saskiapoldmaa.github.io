@@ -53,7 +53,7 @@
   <p class="step">2</p>
   <h2>The rule every electron wavefunction must obey</h2>
   <p>Electrons have a strange rule built in: <b>swap any two of them and the wavefunction flips its sign</b>, from + to −. It's the reason two electrons can never be in exactly the same place in the same state (the Pauli principle), and in a real sense it's why chemistry and solid matter exist.</p>
-  <p>Below are two electrons in a narrow box. The square shows the wavefunction for every pair of positions: blue is positive, red is negative. Drag the white dot to move the electrons, then press <b>Swap</b>.</p>
+  <p>Below are two electrons in a narrow box. The square shows the wavefunction for every pair of positions: purple is positive, white is negative. Drag the purple dot to move the electrons, then press <b>Swap</b>.</p>
   <div class="widget two-col">
     <div>
       <canvas id="swapMap" width="320" height="320" class="map" aria-label="Wavefunction map"></canvas>
@@ -100,7 +100,7 @@
       <button class="btn ghost" id="dmcReset">Reset</button>
       <span class="readout">Walkers: <b id="dmcN">0</b> · step <b id="dmcT">0</b> · energy estimate <b id="dmcE">–</b> <span class="muted">(true: 0.500)</span></span>
     </div>
-    <p class="caption">Dots are walkers, the bars are a histogram of where they are, and the dashed line is the exact answer. Green flashes are walkers cloning, red flashes are walkers dying.</p>
+    <p class="caption">Dots are walkers, the bars are a histogram of where they are, and the dashed line is the exact answer. Purple flashes are walkers cloning, white flashes are walkers dying.</p>
   </div>
   <p>For electrons there's a catch. DMC can't work out the sign pattern from step 2 on its own, so we hand it the one the network learned (this is called <em>fixed-phase</em> DMC). DMC then improves everything else. So the amount DMC can still lower the energy measures how much the network left unfinished. <b>If DMC can't improve on the network at all, the network must already be right.</b></p>
 </section>
@@ -190,31 +190,32 @@
   let p={a:0.25,b:0.7}, anim=null;
   const img=ctx.createImageData(W,H);
   function drawBase(){
+    const c=colors();
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-      const v=psi(i/(W-1),1-j/(H-1))/PMAX, k=(j*W+i)*4, t=Math.min(1,Math.abs(v));
-      const [r,g,b]= v>0? [255-t*(255-70),255-t*(255-90),255-t*(255-230)] : [255-t*(255-225),255-t*(255-75),255-t*(255-80)];
-      img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255;
+      const v=psi(i/(W-1),1-j/(H-1))/PMAX, k=(j*W+i)*4, t=Math.min(1,Math.abs(v)), tg=v>0?c.pos:c.neg;
+      img.data[k]=c.zero[0]+t*(tg[0]-c.zero[0]);img.data[k+1]=c.zero[1]+t*(tg[1]-c.zero[1]);img.data[k+2]=c.zero[2]+t*(tg[2]-c.zero[2]);img.data[k+3]=255;
     }
   }
   drawBase();
   function draw(){
     ctx.putImageData(img,0,0);
-    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.font='13px Crimson Text, serif';
+    const cc=colors();
+    ctx.strokeStyle=cc.text;ctx.globalAlpha=.6;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.fillStyle=cc.text;ctx.font='13px Crimson Text, serif';
     ctx.save();ctx.translate(W*0.62,H*0.42);ctx.rotate(-Math.PI/4);ctx.fillText('A and B at the same spot: ψ = 0',-70,-6);ctx.restore();
     const x=p.a*(W-1), y=(1-p.b)*(H-1);
-    ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#222';ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle=cc.accent;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=cc.text;ctx.stroke();
     // box
     const bw=box.width, bh=box.height, css=getComputedStyle(document.body);
     bctx.clearRect(0,0,bw,bh);
     bctx.strokeStyle=css.getPropertyValue('--text');bctx.lineWidth=2;bctx.strokeRect(10,18,bw-20,34);
-    [['A',p.a,'#4657e6'],['B',p.b,'#e0505a']].forEach(([l,v,c])=>{
+    [['A',p.a,cc.accent,'#1e1e1e'],['B',p.b,cc.text,cc.bg]].forEach(([l,v,c,tc])=>{
       const X=10+v*(bw-20);bctx.beginPath();bctx.arc(X,35,11,0,7);bctx.fillStyle=c;bctx.fill();
-      bctx.fillStyle='#fff';bctx.font='bold 13px sans-serif';bctx.textAlign='center';bctx.fillText(l,X,40);
+      bctx.fillStyle=tc;bctx.font='bold 13px sans-serif';bctx.textAlign='center';bctx.fillText(l,X,40);
     });
     const v=psi(p.a,p.b)/PMAX;
     $('#psiOut').textContent=(v>=0?'+':'−')+Math.abs(v).toFixed(2);
-    $('#psiOut').style.color= Math.abs(v)<0.02? '' : (v>0?'#4657e6':'#e0505a');
+    $('#psiOut').style.color= v>0.02? cc.accent : '';
   }
   function setFrom(e){
     const r=cv.getBoundingClientRect(), t=e.touches?e.touches[0]:e;
@@ -230,7 +231,7 @@
     (function step(t){const u=Math.min(1,(t-t0)/600), s=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
       p.a=a0+(b0-a0)*s; p.b=b0+(a0-b0)*s; draw(); if(u<1) anim=requestAnimationFrame(step);})(t0);
   });
-  draw(); onTheme(draw);
+  onTheme(()=>{drawBase();draw();}); draw();
 })();
 
 /* ---------- 3. variational principle ---------- */
@@ -309,7 +310,7 @@
     // walkers strip
     g.fillStyle=c.accent;
     for(let i=0;i<walkers.length;i+=2){g.globalAlpha=.5;g.fillRect(X(walkers[i])-1,base+10+((i*7919)%18),2,2);}g.globalAlpha=1;
-    flashes.forEach(f=>{g.beginPath();g.arc(X(f.x),base+19,3+f.t*0.6,0,7);g.strokeStyle=f.c==='born'?'#22a55b':'#e0505a';g.globalAlpha=1-f.t/12;g.stroke();g.globalAlpha=1;f.t++;});
+    flashes.forEach(f=>{g.beginPath();g.arc(X(f.x),base+19,3+f.t*0.6,0,7);g.strokeStyle=f.c==='born'?c.accent:c.text;g.globalAlpha=1-f.t/12;g.stroke();g.globalAlpha=1;f.t++;});
     flashes=flashes.filter(f=>f.t<12);
     g.fillStyle=c.muted;g.font='13px Crimson Text, serif';g.fillText('grey curve: the spring\'s energy landscape',12,16);g.fillText('dashed: exact answer',12,32);
   }
@@ -345,9 +346,9 @@
     data.forEach((d,i)=>{if(i>sel)return;g.fillStyle=c.accentSoft;g.fillRect(X(d.p)-10,Y(d.v),20,Y(d.d)-Y(d.v));});
     const line=(key,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.5;g.setLineDash(dash||[]);g.beginPath();data.forEach((d,i)=>{if(i>sel)return;i?g.lineTo(X(d.p),Y(d[key])):g.moveTo(X(d.p),Y(d[key]));});g.stroke();g.setLineDash([]);g.lineWidth=1;
       data.forEach((d,i)=>{if(i>sel)return;g.beginPath();g.arc(X(d.p),Y(d[key]),5,0,7);g.fillStyle=col;g.fill();});};
-    line('v',c.accent2); line('d',c.text,[6,4]);
+    line('v',c.accent); line('d',c.text,[6,4]);
     data.forEach((d,i)=>{if(i>sel)return;g.strokeStyle=c.text;g.beginPath();g.moveTo(X(d.p),Y(d.d-d.de));g.lineTo(X(d.p),Y(d.d+d.de));g.stroke();});
-    g.fillStyle=c.accent2;g.fillText('● network alone (VMC)',R-200,T+14);g.fillStyle=c.text;g.fillText('● after DMC\'s check',R-200,T+32);g.fillStyle=c.accent;g.fillText('■ room left to improve',R-200,T+50);
+    g.fillStyle=c.accent;g.fillText('● network alone (VMC)',R-200,T+14);g.fillStyle=c.text;g.fillText('● after DMC\'s check',R-200,T+32);g.fillStyle=c.accentLight;g.fillText('■ room left to improve',R-200,T+50);
     const d=data[sel]; $('#rV').textContent=d.v+' μH*'; $('#rD').textContent=d.d+' ± '+d.de+' μH*'; $('#rG').textContent=d.gap+' μH*';
   }
   draw(); onTheme(draw);
